@@ -27,3 +27,38 @@
   </head>
   <body>
     <div id="app" class="app">
+      <header class="top">
+        <div class="brand">
+          <a class="logo" href="/" aria-label="seewifi home"><span class="logo-dot"></span>seewifi</a>
+          <h1 class="title">Where should your WiFi router go?</h1>
+          <p class="hook">Draw your home. Drop a router. Watch the actual waves.</p>
+        </div>
+        <div class="hud" id="hud">
+          <div class="hud-row">
+            <div class="seg" role="tablist" aria-label="View">
+              <button data-mode="2" class="on" role="tab">Both</button>
+              <button data-mode="0" role="tab">Waves</button>
+              <button data-mode="1" role="tab">Signal</button>
+              <button data-mode="3" role="tab" class="cmp">Compare</button>
+            </div>
+            <div class="seg" role="tablist" aria-label="Frequency">
+              <button data-freq="2.4" role="tab">2.4 GHz</button>
+              <button data-freq="5" class="on" role="tab">5 GHz</button>
+              <button data-freq="6" role="tab">6 GHz</button>
+            </div>
+          </div>
+          <div class="hud-row stats">
+            <div class="stat">
+              <div class="stat-big"><span id="covPct">—</span><span class="unit">%</span></div>
+              <div class="stat-label">of your home gets good WiFi<br /><span class="dim">(≥ −67 dBm)</span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-big bad"><span id="deadPct">—</span><span class="unit">%</span></div>
+              <div class="stat-label">dead zones<br /><span class="dim">(&lt; −80 dBm)</span></div>
+            </div>
+            <div class="stat wide">
+              <div class="stat-label mono" id="techLine">starting solver…</div>
+            </div>
+          </div>
+        </div>
+      </header>

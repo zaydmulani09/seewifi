@@ -66,3 +66,17 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
   margin: 0;
 }
 .hook { margin: 6px 0 0; color: var(--fg-2); font-size: 15px; }
+
+.hud { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; flex-shrink: 0; }
+.hud-row { display: flex; gap: 10px; align-items: stretch; }
+.seg {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px;
+}
+.seg button {
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--fg-2);
+  transition: background 0.15s, color 0.15s;
+}
+.seg button:hover { color: var(--fg); }
+.seg button.on { background: var(--fg); color: var(--bg); }
+.seg button.cmp.on { background: var(--amber); }

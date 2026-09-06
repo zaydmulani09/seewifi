@@ -80,3 +80,16 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .seg button:hover { color: var(--fg); }
 .seg button.on { background: var(--fg); color: var(--bg); }
 .seg button.cmp.on { background: var(--amber); }
+
+.stats { display: flex; gap: 22px; align-items: flex-start; }
+.stat { display: flex; gap: 10px; align-items: baseline; }
+.stat-big { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--green); }
+.stat-big.bad { color: var(--red); }
+.hud.settling .stat-big { opacity: 0.45; transition: opacity 0.3s; }
+.hud.settling .stats::after { content: 'settling…'; font-family: var(--mono); font-size: 11px; color: var(--fg-3); align-self: center; }
+.stat-big .unit { font-size: 16px; font-weight: 500; margin-left: 2px; opacity: 0.8; }
+.stat-label { font-size: 12px; color: var(--fg-2); line-height: 1.25; white-space: nowrap; }
+.stat-label .dim, .dim { color: var(--fg-3); }
+.stat.wide { align-self: center; max-width: 340px; min-width: 0; }
+.stat.wide .stat-label { white-space: normal; }
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.01em; }

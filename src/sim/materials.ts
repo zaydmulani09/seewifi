@@ -32,3 +32,18 @@ export interface Material {
   /** short hint for the UI */
   hint: string;
 }
+
+export const AIR_ID = 0;
+export const METAL_ID = 6;
+
+export const MATERIALS: readonly Material[] = [
+  { id: 0, key: 'air', name: 'Air', epsR: 1, sigC: 0, sigD: 0, thickness: 0.4, color: '#000000', naiveLossDb: 0, hint: 'Eraser' },
+  { id: 1, key: 'concrete', name: 'Concrete', epsR: 5.24, sigC: 0.0462, sigD: 0.7822, thickness: 0.22, color: '#b9b4ac', naiveLossDb: 12, hint: 'Exterior & load-bearing walls' },
+  { id: 2, key: 'brick', name: 'Brick', epsR: 3.91, sigC: 0.0238, sigD: 0.16, thickness: 0.2, color: '#c4623a', naiveLossDb: 8, hint: 'Older buildings' },
+  { id: 3, key: 'drywall', name: 'Drywall', epsR: 2.73, sigC: 0.0085, sigD: 0.9395, thickness: 0.12, color: '#ede6d8', naiveLossDb: 3, hint: 'Interior partition walls' },
+  { id: 4, key: 'wood', name: 'Wood', epsR: 1.99, sigC: 0.0047, sigD: 1.0718, thickness: 0.05, color: '#b8834a', naiveLossDb: 3, hint: 'Doors, furniture' },
+  { id: 5, key: 'glass', name: 'Glass', epsR: 6.31, sigC: 0.0036, sigD: 1.3394, thickness: 0.02, color: '#7fd4ff', naiveLossDb: 2, hint: 'Windows' },
+  { id: 6, key: 'metal', name: 'Metal', epsR: 1, sigC: 1e7, sigD: 0, pec: true, thickness: 0.04, color: '#dfe7f2', naiveLossDb: 30, hint: 'Fridge, radiator, foil' },
+  // water: ε' ≈ 77 near 2.4 GHz, σ_eff from the Debye loss (ITU-R P.527 magnitude)
+  { id: 7, key: 'water', name: 'Water', epsR: 77, sigC: 0.5, sigD: 1.2, thickness: 0.3, color: '#3f7cff', naiveLossDb: 15, hint: 'Aquarium, people, plants' },
+] as const;

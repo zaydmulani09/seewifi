@@ -47,3 +47,12 @@ export const MATERIALS: readonly Material[] = [
   // water: ε' ≈ 77 near 2.4 GHz, σ_eff from the Debye loss (ITU-R P.527 magnitude)
   { id: 7, key: 'water', name: 'Water', epsR: 77, sigC: 0.5, sigD: 1.2, thickness: 0.3, color: '#3f7cff', naiveLossDb: 15, hint: 'Aquarium, people, plants' },
 ] as const;
+
+export const MATERIAL_BY_KEY: Record<string, Material> = Object.fromEntries(MATERIALS.map((m) => [m.key, m]));
+
+/** conductivity in S/m at frequency f (GHz) */
+export function conductivity(m: Material, fGHz: number): number {
+  if (m.pec) return Infinity;
+  if (m.sigC === 0) return 0;
+  return m.sigC * Math.pow(fGHz, m.sigD);
+}

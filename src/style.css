@@ -182,3 +182,12 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .divider .grip::before { left: 2px; border-right-color: var(--bg); }
 .divider .grip::after { right: 2px; border-left-color: var(--bg); }
 .divider[hidden] { display: none; }
+
+.cmp-labels { position: absolute; inset: 0; pointer-events: none; }
+.cmp-labels .lbl {
+  position: absolute; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 8px; border-radius: 6px; background: rgba(7, 8, 12, 0.7); backdrop-filter: blur(6px);
+}
+.lbl-phys { left: 12px; color: var(--amber); }
+.lbl-naive { right: 12px; color: var(--fg-2); }
+.cmp-labels[hidden] { display: none; }

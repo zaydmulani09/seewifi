@@ -256,3 +256,16 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .mats .chip:hover { background: rgba(255,255,255,.06); color: var(--fg); }
 .mats .chip.on { background: rgba(255,255,255,.12); color: var(--fg); }
 .mats .swatch { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+
+.menu { position: relative; }
+.menu-list {
+  position: absolute; bottom: calc(100% + 8px); left: 0; min-width: 280px;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 6px;
+  backdrop-filter: blur(14px); box-shadow: 0 20px 50px -20px rgba(0,0,0,.9); z-index: 20;
+}
+.menu-list[hidden] { display: none; }
+.menu-head { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); padding: 10px 10px 4px; }
+.menu-item { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; }
+.menu-item:hover { background: rgba(255,255,255,.07); }
+.menu-item b { display: block; font-weight: 600; }
+.menu-item span { display: block; font-size: 12px; color: var(--fg-3); margin-top: 1px; }

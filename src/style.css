@@ -191,3 +191,11 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .lbl-phys { left: 12px; color: var(--amber); }
 .lbl-naive { right: 12px; color: var(--fg-2); }
 .cmp-labels[hidden] { display: none; }
+
+.view-badge { position: absolute; left: 10px; top: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber); background: rgba(7,8,12,0.7); padding: 4px 8px; border-radius: 6px; pointer-events: none; backdrop-filter: blur(6px); }
+.view-badge[hidden] { display: none; }
+.frame-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  padding: 40px; color: var(--fg-2); font-size: 15px; line-height: 1.5; background: var(--bg-2);
+}
+.frame-fallback[hidden] { display: none; }

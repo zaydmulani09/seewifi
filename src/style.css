@@ -93,3 +93,29 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .stat.wide { align-self: center; max-width: 340px; min-width: 0; }
 .stat.wide .stat-label { white-space: normal; }
 .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.01em; }
+
+/* ---------- stage ---------- */
+.stage {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  padding: 6px 24px 10px;
+}
+.frame {
+  position: relative;
+  max-width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ink { cursor: crosshair; }
+#ink.tool-probe { cursor: cell; }
+#ink.tool-erase { cursor: not-allowed; }
+.frame.dragging #ink { cursor: grabbing; }

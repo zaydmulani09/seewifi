@@ -302,3 +302,15 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .slider input[type='number'], .slider select { font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 8px; }
 .row { display: flex; justify-content: flex-end; margin-top: 14px; }
 .btn { background: var(--amber); color: var(--bg); font-weight: 600; padding: 9px 16px; border-radius: 8px; }
+
+.share-url { width: 100%; font: 12px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--dock-h) + 30px); transform: translateX(-50%);
+  background: var(--fg); color: var(--bg); font-weight: 500; padding: 10px 16px; border-radius: 10px;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.8); z-index: 60; max-width: min(90vw, 520px); text-align: center;
+  animation: toastIn 0.2s ease-out;
+}
+.toast[hidden] { display: none; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }

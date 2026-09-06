@@ -119,3 +119,32 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 #ink.tool-probe { cursor: cell; }
 #ink.tool-erase { cursor: not-allowed; }
 .frame.dragging #ink { cursor: grabbing; }
+
+.marker {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, -50%);
+  cursor: grab; touch-action: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+  will-change: transform;
+}
+.marker:active { cursor: grabbing; }
+.marker svg { display: block; }
+.router .ring {
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 182, 72, 0.9);
+  animation: ring 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ring { 0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; } }
+.coach {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  margin-top: 8px; white-space: nowrap;
+  background: var(--amber); color: var(--bg); font-weight: 600; font-size: 12px;
+  padding: 4px 9px; border-radius: 999px;
+  animation: bob 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.coach::before { content: ''; position: absolute; left: 50%; top: -5px; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--amber); }
+@keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+.coach[hidden] { display: none; }

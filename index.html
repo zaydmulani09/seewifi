@@ -121,3 +121,22 @@
           <button class="tool" id="helpBtn" title="How it works (?)"><i class="ic ic-help"></i></button>
         </div>
       </nav>
+
+      <div class="modal" id="help" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+          <button class="modal-close" id="helpClose" aria-label="Close">×</button>
+          <h2 id="helpTitle">How this works</h2>
+          <p>Everything you see is a live <strong>finite-difference time-domain (FDTD)</strong> solve of Maxwell's curl equations in two dimensions — the TM<sub>z</sub> polarisation on a Yee lattice (Yee, 1966) — running as WebGL2 fragment shaders on your GPU. Each time step advances the magnetic field from the curl of the electric field, then the electric field from the curl of the magnetic field. Nothing is precomputed; drag a wall and the field re-solves around it.</p>
+          <ul class="facts" id="facts"></ul>
+          <h3>Materials</h3>
+          <p>Wall electrical properties (permittivity ε<sub>r</sub>, conductivity σ) come from <a href="https://www.itu.int/rec/R-REC-P.2040" target="_blank" rel="noopener">ITU-R P.2040</a>, with σ scaling with frequency, so 5 GHz really does die faster in concrete than 2.4 GHz. Metal is a perfect conductor.</p>
+          <table class="mat-table" id="matTable"></table>
+          <h3>What it is not</h3>
+          <p>It's a 2D slice of a 3D world: no floor, no ceiling, no upstairs neighbours, no antenna pattern, no furniture you didn't draw. Signal levels are calibrated so a router reads −30 dBm at 1 m, with a spherical-spreading correction applied to the cylindrical 2D field. Treat the dBm numbers as a well-informed estimate, and the shapes — shadows, diffraction around door frames, waveguiding down corridors, standing-wave fringes — as the real thing.</p>
+          <h3>The “distance heatmap”</h3>
+          <p>The <em>Compare</em> view shows what most WiFi planner apps compute: free-space path loss plus a fixed penalty per wall crossed along a straight line (concrete −12 dB, brick −8, drywall −3, wood −3, glass −2, metal −30). It can't see reflections, diffraction or resonance. That's why it's smooth, and why it's wrong in the interesting places.</p>
+          <h3>Keys</h3>
+          <p class="keys"><kbd>W</kbd> wall <kbd>R</kbd> room <kbd>D</kbd> draw <kbd>E</kbd> erase <kbd>P</kbd> phone <kbd>1</kbd>–<kbd>7</kbd> material <kbd>Space</kbd> pause <kbd>M</kbd> view <kbd>F</kbd> band <kbd>N</kbd> ping <kbd>L</kbd> room readings <kbd>[</kbd> <kbd>]</kbd> slow / fast <kbd>O</kbd> best spot <kbd>S</kbd> share <kbd>X</kbd> image <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>
+          <p class="fine">Open source · zero dependencies · <a href="https://github.com/zaydmulani09/seewifi" target="_blank" rel="noopener">github.com/zaydmulani09/seewifi</a></p>
+        </div>
+      </div>

@@ -199,3 +199,10 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
   padding: 40px; color: var(--fg-2); font-size: 15px; line-height: 1.5; background: var(--bg-2);
 }
 .frame-fallback[hidden] { display: none; }
+
+.scale { position: absolute; left: 12px; bottom: 14px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.75); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.scale-bar { display: block; height: 6px; border: 1px solid rgba(255,255,255,0.75); border-top: 0; width: 60px; }
+.legend { position: absolute; left: 118px; bottom: 8px; width: 200px; pointer-events: none; padding: 6px 8px 5px; border-radius: 8px; background: rgba(7, 8, 12, 0.62); backdrop-filter: blur(6px); }
+.legend-bar { display: block; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #0b0d12 0%, #4a1c9e 17%, #ef4444 32%, #fb923c 48%, #fde047 66%, #4ade80 85%, #a3ffc2 100%); }
+.legend-ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.7); margin-top: 3px; }

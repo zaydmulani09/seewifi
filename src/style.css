@@ -1,0 +1,18 @@
+:root {
+  --bg: #07080c;
+  --bg-2: #0d1017;
+  --panel: rgba(13, 16, 23, 0.86);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --fg: #f2f1ec;
+  --fg-2: rgba(242, 241, 236, 0.62);
+  --fg-3: rgba(242, 241, 236, 0.38);
+  --amber: #ffb648;
+  --blue: #2d6cff;
+  --red: #ef4444;
+  --green: #4ade80;
+  --font: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 10px;
+  --dock-h: 64px;
+}

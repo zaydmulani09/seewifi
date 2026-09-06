@@ -148,3 +148,20 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
 .coach::before { content: ''; position: absolute; left: 50%; top: -5px; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--amber); }
 @keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
 .coach[hidden] { display: none; }
+
+.probe .probe-tip {
+  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  margin-bottom: 6px; white-space: nowrap;
+  font-family: var(--mono); font-size: 11px; line-height: 1.35;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px;
+  padding: 5px 8px; pointer-events: none; text-align: left;
+  backdrop-filter: blur(8px);
+}
+.probe-tip b { font-weight: 500; color: var(--fg); }
+.probe-tip .bars { display: inline-flex; gap: 1.5px; align-items: flex-end; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.probe-tip .bars i { display: block; width: 3px; background: var(--fg-3); border-radius: 1px; }
+.probe-tip .bars i.on { background: var(--green); }
+.probe-tip .bars i:nth-child(1) { height: 3px; } .probe-tip .bars i:nth-child(2) { height: 5px; }
+.probe-tip .bars i:nth-child(3) { height: 7.5px; } .probe-tip .bars i:nth-child(4) { height: 10px; }
+.probe-tip .naive { color: var(--fg-3); }
+.probe-tip .naive s { text-decoration-color: var(--red); }

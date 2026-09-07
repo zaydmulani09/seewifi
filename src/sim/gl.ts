@@ -37,3 +37,11 @@ export function program(gl: WebGL2RenderingContext, vs: string, fs: string, unif
   for (const u of uniforms) uni[u] = gl.getUniformLocation(prog, u);
   return { prog, uni };
 }
+
+export interface FloatFormats {
+  /** true when 32-bit float colour buffers are renderable */
+  full: boolean;
+  rg: { internal: number; type: number };
+  r: { internal: number; type: number };
+  rgba: { internal: number; type: number };
+}

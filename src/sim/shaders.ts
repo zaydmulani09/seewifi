@@ -93,3 +93,28 @@ float physDbm(float pw, float rM, float p1m, float tx1m) {
   return tx1m + 10.0 * log10(max(pw, 1e-30) / p1m) - 10.0 * log10(max(rM, 1.0));
 }
 float naiveDbm(sampler2D t, vec2 uv) { return texture(t, uv).r * 130.0 - 130.0; }`;
+
+export const FS_RENDER = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uE;
+uniform sampler2D uMat;
+uniform sampler2D uNaive;
+uniform sampler2D uBg;
+uniform float uBgAlpha;
+uniform ivec2 uInt0;
+uniform ivec2 uIntSize;
+uniform vec2 uSrcCell;      // interior cells
+uniform float uDx;          // metres per cell
+uniform float uP1m;
+uniform float uTx1m;
+uniform int uMode;          // 0 waves · 1 signal · 2 hybrid · 3 compare
+uniform float uSplit;
+uniform float uGain;
+uniform vec2 uPxCells;      // interior cells per screen pixel
+uniform vec3 uMatColor[8];
+uniform float uTime;
+uniform float uSmoothCells;
+uniform float uPxPerLambda;
+in vec2 vUV;
+out vec4 frag;
+${DBM}

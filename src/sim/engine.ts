@@ -76,3 +76,52 @@ export interface StatsFrame {
   /** material id per sample */
   mat: Uint8Array;
 }
+
+export class Engine {
+  readonly gl: WebGL2RenderingContext;
+  readonly spec: GridSpec;
+  readonly fmt: FloatFormats;
+  private texE: WebGLTexture[] = [];
+  private texH: WebGLTexture[] = [];
+  private fbE: WebGLFramebuffer[] = [];
+  private fbH: WebGLFramebuffer[] = [];
+  private cur = 0;
+  private texMat: WebGLTexture;
+  private texNaive: WebGLTexture;
+  private fbNaive: WebGLFramebuffer;
+  private naiveW: number;
+  private naiveH: number;
+  private texStats: WebGLTexture;
+  private fbStats: WebGLFramebuffer;
+  private statsW: number;
+  private statsH: number;
+  private texBg: WebGLTexture;
+  private bgAlpha = 0;
+  private pH: Program;
+  private pE: Program;
+  private pR: Program;
+  private pN: Program;
+  private pS: Program;
+  private coefA: Float32Array;
+  private coefInvEps: Float32Array;
+  private naiveLoss: Float32Array;
+  private matColors: Float32Array;
+  /** source in interior cells (float) */
+  srcX = 0;
+  srcY = 0;
+  steps = 0;
+  phase = 0;
+  /** step at which the continuous source (re)started, for the ramp */
+  private cwStart = 0;
+  /** step at which a single pulse was fired; −1 = continuous wave */
+  private pulseAt = -1;
+  /** running mean of Ez² at 1 m in free space (calibration) */
+  p1m = 1;
+  srcAmp = 1;
+  /** smoothing for the Ez² running mean; ~4 periods */
+  private k: number;
+  private smax = 27.6 / SPONGE_CELLS;
+  /** heatmap smoothing radius in cells (λ/4 → kernel spans λ/2) */
+  private smoothCells = 1;
+  private matData: Uint8Array;
+  private statsBuf: Float32Array | Uint16Array;

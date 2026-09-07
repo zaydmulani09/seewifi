@@ -238,3 +238,12 @@ void main() {
       col *= 0.9 + 0.1 * stripe;
     }
   }
+
+  if (uMode == 3) {
+    // uPxCells.x is interior cells per screen pixel → uv distance in pixels
+    float dpx = abs(vUV.x - uSplit) * float(uIntSize.x) / uPxCells.x;
+    if (dpx < 1.2) col = vec3(1.0);
+    else if (dpx < 2.4) col = mix(col, vec3(0.0), 0.5);
+  }
+  frag = vec4(col, 1.0);
+}`;

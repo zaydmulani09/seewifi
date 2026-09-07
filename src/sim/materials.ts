@@ -56,3 +56,20 @@ export function conductivity(m: Material, fGHz: number): number {
   if (m.sigC === 0) return 0;
   return m.sigC * Math.pow(fGHz, m.sigD);
 }
+
+/** free-space impedance, ohms */
+export const ETA0 = 376.730313668;
+export const C0 = 299_792_458;
+
+/**
+ * Per-material FDTD update coefficients in the solver's normalised units
+ * (c = 1, Δx = 1, η0 = 1). The E-field update is
+ *   Ez' = ((1 − a)·Ez + (S/ε_r)·curl H) / (1 + a),   a = σ·Δt / (2 ε0 ε_r)
+ * which in normalised form gives a = σ·Δx·η0·S / (2 ε_r).
+ */
+export interface Coefs {
+  /** loss term a per material id */
+  a: Float32Array;
+  /** S / ε_r per material id (0 for PEC) */
+  invEps: Float32Array;
+}

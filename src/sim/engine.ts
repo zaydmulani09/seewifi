@@ -61,3 +61,18 @@ export function planGrid(wM: number, hM: number, fGHz: number, maxCells: number,
     dt: (COURANT * dx) / C0,
   };
 }
+
+export type RenderMode = 0 | 1 | 2 | 3; // waves · signal · hybrid · compare
+
+export interface StatsFrame {
+  w: number;
+  h: number;
+  /** physics dBm per sample */
+  dbm: Float32Array;
+  /** naive-model dBm per sample */
+  naive: Float32Array;
+  /** 1 = inside the drawn home */
+  inside: Uint8Array;
+  /** material id per sample */
+  mat: Uint8Array;
+}

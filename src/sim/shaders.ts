@@ -207,3 +207,12 @@ void main() {
     col *= 1.0 + 0.35 * smoothstep(4.0, 12.0, uPxPerLambda) * w * (1.0 - useNaive);
   }
   if (uMode != 0 && inside < 0.5 && id == 0) col = mix(col, floorCol, 0.72);
+
+  // 1 m grid on the floor
+  if (id == 0) {
+    vec2 pm = c * uDx;
+    vec2 g = min(fract(pm), 1.0 - fract(pm));
+    vec2 pxM = uPxCells * uDx;
+    float line = max(step(g.x, pxM.x * 0.6), step(g.y, pxM.y * 0.6));
+    col += line * 0.045;
+  }

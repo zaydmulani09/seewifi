@@ -25,3 +25,25 @@ float spongeLoss(ivec2 p, ivec2 size, int n, float smax) {
   float t = float(n - d) / float(n);
   return smax * t * t * t;
 }`;
+
+export const FS_H = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uE;
+uniform sampler2D uH;
+uniform ivec2 uSize;
+uniform int uSponge;
+uniform float uSmax;
+uniform float uS;
+out vec2 o;
+${SPONGE}
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  float ez  = texelFetch(uE, p, 0).r;
+  float ezx = (p.x + 1 < uSize.x) ? texelFetch(uE, p + ivec2(1, 0), 0).r : 0.0;
+  float ezy = (p.y + 1 < uSize.y) ? texelFetch(uE, p + ivec2(0, 1), 0).r : 0.0;
+  vec2 h = texelFetch(uH, p, 0).rg;
+  float b = spongeLoss(p, uSize, uSponge, uSmax) * uS * 0.5;
+  float da = (1.0 - b) / (1.0 + b);
+  float db = uS / (1.0 + b);
+  o = vec2(da * h.x - db * (ezy - ez), da * h.y + db * (ezx - ez));
+}`;

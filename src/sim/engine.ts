@@ -157,3 +157,27 @@ export class Engine {
     this.statsBuf = this.fmt.full ? new Float32Array(this.statsW * this.statsH * 4) : new Uint16Array(this.statsW * this.statsH * 4);
 
     this.texBg = texture(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]), gl.LINEAR);
+
+    this.pH = program(gl, VS_FULLSCREEN, FS_H, ['uE', 'uH', 'uSize', 'uSponge', 'uSmax', 'uS']);
+    this.pE = program(gl, VS_FULLSCREEN, FS_E, ['uE', 'uH', 'uMat', 'uSize', 'uSponge', 'uSmax', 'uS', 'uA', 'uInvEps', 'uSrc', 'uSrcAmp', 'uPhase', 'uK']);
+    this.pR = program(gl, VS_FULLSCREEN, FS_RENDER, ['uE', 'uMat', 'uNaive', 'uBg', 'uBgAlpha', 'uInt0', 'uIntSize', 'uSrcCell', 'uDx', 'uP1m', 'uTx1m', 'uMode', 'uSplit', 'uGain', 'uPxCells', 'uMatColor', 'uTime', 'uSmoothCells', 'uPxPerLambda']);
+    this.pN = program(gl, VS_FULLSCREEN, FS_NAIVE, ['uMat', 'uInt0', 'uIntSize', 'uSrcCell', 'uLoss', 'uDx', 'uTx1m']);
+    this.pS = program(gl, VS_FULLSCREEN, FS_STATS, ['uE', 'uMat', 'uNaive', 'uInt0', 'uIntSize', 'uSrcCell', 'uDx', 'uP1m', 'uTx1m', 'uSmoothCells']);
+
+    const co = computeCoefs(spec.fGHz, spec.dx, COURANT);
+    this.coefA = co.a;
+    this.coefInvEps = co.invEps;
+    this.naiveLoss = new Float32Array(MATERIALS.map((m) => m.naiveLossDb));
+    this.matColors = new Float32Array(MATERIALS.length * 3);
+    MATERIALS.forEach((m, i) => {
+      const c = parseInt(m.color.slice(1), 16);
+      this.matColors[i * 3] = ((c >> 16) & 255) / 255;
+      this.matColors[i * 3 + 1] = ((c >> 8) & 255) / 255;
+      this.matColors[i * 3 + 2] = (c & 255) / 255;
+    });
+    // period in steps = cpw / S; average over ~4 periods
+    this.k = 1 / Math.max(16, Math.round((4 * spec.cpw) / COURANT));
+    this.smoothCells = Math.max(1, Math.round(spec.cpw / 4));
+    this.srcX = spec.ix / 2;
+    this.srcY = spec.iy / 2;
+  }

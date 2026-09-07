@@ -181,3 +181,24 @@ export class Engine {
     this.srcX = spec.ix / 2;
     this.srcY = spec.iy / 2;
   }
+
+  get cells(): number { return this.spec.nx * this.spec.ny; }
+  get simTime(): number { return this.steps * this.spec.dt; }
+
+  /** Upload interior material ids (ix×iy) and the inside mask. */
+  setMaterials(ids: Uint8Array, inside: Uint8Array): void {
+    const { nx, ix, iy, sponge } = this.spec;
+    const d = this.matData;
+    d.fill(0);
+    for (let j = 0; j < iy; j++) {
+      const row = (j + sponge) * nx + sponge;
+      const src = j * ix;
+      for (let i = 0; i < ix; i++) {
+        d[(row + i) * 2] = ids[src + i];
+        d[(row + i) * 2 + 1] = inside[src + i] ? 255 : 0;
+      }
+    }
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.texMat);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nx, this.spec.ny, gl.RG, gl.UNSIGNED_BYTE, d);
+  }

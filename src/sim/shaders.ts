@@ -181,3 +181,29 @@ void main() {
   float w = e.r / eRef * uGain;
   w = asinh(w) / asinh(uGain);
   w = clamp(w, -1.0, 1.0);
+
+  vec3 col;
+  if (uMode == 0) {
+    vec3 tint = w < 0.0 ? vec3(0.18, 0.45, 1.0) : vec3(1.0, 0.70, 0.30);
+    float m = pow(abs(w), 0.85);
+    vec3 ripple = mix(floorCol, tint, m);
+    ripple = mix(ripple, vec3(1.0), smoothstep(0.8, 1.0, abs(w)) * 0.55);
+    // when a wavelength is only a few pixels the carrier aliases; show the envelope instead
+    float amp = sqrt(2.0 * smoothPower(c)) / eRef * uGain;
+    amp = clamp(asinh(amp) / asinh(uGain), 0.0, 1.0);
+    vec3 env = mix(floorCol, vec3(1.0, 0.72, 0.34), pow(amp, 0.9));
+    env = mix(env, vec3(1.0), smoothstep(0.85, 1.0, amp) * 0.5);
+    col = mix(env, ripple, smoothstep(4.0, 9.0, uPxPerLambda));
+  } else if (uMode == 1) {
+    col = heat(dbm);
+  } else if (uMode == 2) {
+    col = heat(dbm);
+    float rip = 0.42 * smoothstep(4.0, 12.0, uPxPerLambda); // fade the ripples when a wavelength is only a few pixels
+    col *= 1.0 + rip * w;
+    col = mix(col, vec3(1.0), smoothstep(0.8, 1.0, w) * 0.6 * rip);
+  } else {
+    float useNaive = step(uSplit, vUV.x);
+    col = heat(mix(dbm, naive, useNaive));
+    col *= 1.0 + 0.35 * smoothstep(4.0, 12.0, uPxPerLambda) * w * (1.0 - useNaive);
+  }
+  if (uMode != 0 && inside < 0.5 && id == 0) col = mix(col, floorCol, 0.72);

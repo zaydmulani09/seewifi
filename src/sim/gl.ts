@@ -97,3 +97,13 @@ export function framebuffer(gl: WebGL2RenderingContext, tex: WebGLTexture): WebG
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return fb;
 }
+
+/** IEEE 754 half → float, for readPixels on half-float targets. */
+export function halfToFloat(h: number): number {
+  const s = (h & 0x8000) ? -1 : 1;
+  const e = (h >> 10) & 0x1f;
+  const f = h & 0x3ff;
+  if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * Math.pow(2, e - 15) * (1 + f / 1024);
+}

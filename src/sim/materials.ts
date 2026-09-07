@@ -73,3 +73,19 @@ export interface Coefs {
   /** S / ε_r per material id (0 for PEC) */
   invEps: Float32Array;
 }
+
+export function computeCoefs(fGHz: number, dx: number, courant: number, airLossDbPerM = 0.1): Coefs {
+  const a = new Float32Array(MATERIALS.length);
+  const invEps = new Float32Array(MATERIALS.length);
+  // tiny background loss keeps closed metal boxes from resonating without bound;
+  // convert dB/m → σ_n via α = σ_n/2 per cell (η = 1)
+  const alphaNpPerM = airLossDbPerM / (20 * Math.LOG10E);
+  const sigmaAirN = 2 * alphaNpPerM * dx;
+  for (const m of MATERIALS) {
+    if (m.pec) { a[m.id] = 0; invEps[m.id] = 0; continue; }
+    const sigmaN = conductivity(m, fGHz) * dx * ETA0 + sigmaAirN;
+    a[m.id] = (sigmaN * courant) / (2 * m.epsR);
+    invEps[m.id] = courant / m.epsR;
+  }
+  return { a, invEps };
+}

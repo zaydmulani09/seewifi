@@ -47,3 +47,40 @@ void main() {
   float db = uS / (1.0 + b);
   o = vec2(da * h.x - db * (ezy - ez), da * h.y + db * (ezx - ez));
 }`;
+
+export const FS_E = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uE;
+uniform sampler2D uH;
+uniform sampler2D uMat;
+uniform ivec2 uSize;
+uniform int uSponge;
+uniform float uSmax;
+uniform float uS;
+uniform float uA[8];
+uniform float uInvEps[8];
+uniform ivec2 uSrc;
+uniform float uSrcAmp;
+uniform float uPhase;
+uniform float uK;
+out vec2 o;
+${SPONGE}
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec2 e = texelFetch(uE, p, 0).rg;
+  vec2 h = texelFetch(uH, p, 0).rg;
+  float hyL = (p.x > 0) ? texelFetch(uH, p - ivec2(1, 0), 0).g : 0.0;
+  float hxD = (p.y > 0) ? texelFetch(uH, p - ivec2(0, 1), 0).r : 0.0;
+  int id = int(texelFetch(uMat, p, 0).r * 255.0 + 0.5);
+  float a = uA[id] + spongeLoss(p, uSize, uSponge, uSmax) * uS * 0.5;
+  float curl = (h.y - hyL) - (h.x - hxD);
+  float ez = ((1.0 - a) * e.r + uInvEps[id] * curl) / (1.0 + a);
+  if (id == 6) ez = 0.0; // perfect electric conductor
+  ivec2 dp = p - uSrc;
+  if (abs(dp.x) <= 2 && abs(dp.y) <= 2) {
+    float r2 = float(dp.x * dp.x + dp.y * dp.y);
+    ez += uSrcAmp * exp(-r2 / 1.2) * sin(uPhase);
+  }
+  float pw = e.g + uK * (ez * ez - e.g);
+  o = vec2(ez, pw);
+}`;

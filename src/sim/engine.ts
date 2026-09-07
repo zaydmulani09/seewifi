@@ -142,3 +142,18 @@ export class Engine {
     }
     this.matData = new Uint8Array(nx * ny * 2);
     this.texMat = texture(gl, nx, ny, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, this.matData);
+
+    const nres = opts.naiveRes ?? 512;
+    this.naiveW = Math.min(nres, spec.ix);
+    this.naiveH = Math.max(1, Math.round((this.naiveW * spec.iy) / spec.ix));
+    this.texNaive = texture(gl, this.naiveW, this.naiveH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
+    this.fbNaive = framebuffer(gl, this.texNaive);
+
+    const sres = opts.statsRes ?? 224;
+    this.statsW = Math.min(sres, spec.ix);
+    this.statsH = Math.max(1, Math.round((this.statsW * spec.iy) / spec.ix));
+    this.texStats = texture(gl, this.statsW, this.statsH, this.fmt.rgba.internal, gl.RGBA, gl.FLOAT);
+    this.fbStats = framebuffer(gl, this.texStats);
+    this.statsBuf = this.fmt.full ? new Float32Array(this.statsW * this.statsH * 4) : new Uint16Array(this.statsW * this.statsH * 4);
+
+    this.texBg = texture(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]), gl.LINEAR);

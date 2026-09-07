@@ -86,3 +86,14 @@ export function texture(
   gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
   return t;
 }
+
+export function framebuffer(gl: WebGL2RenderingContext, tex: WebGLTexture): WebGLFramebuffer {
+  const fb = gl.createFramebuffer();
+  if (!fb) throw new Error('createFramebuffer failed');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  if (status !== gl.FRAMEBUFFER_COMPLETE) throw new Error(`framebuffer incomplete: 0x${status.toString(16)}`);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return fb;
+}

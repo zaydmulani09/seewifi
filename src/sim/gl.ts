@@ -65,3 +65,24 @@ export function floatFormats(gl: WebGL2RenderingContext): FloatFormats {
   }
   throw new Error('This browser cannot render to floating-point textures (EXT_color_buffer_float missing).');
 }
+
+export function texture(
+  gl: WebGL2RenderingContext,
+  w: number,
+  h: number,
+  internal: number,
+  format: number,
+  type: number,
+  data: ArrayBufferView | null = null,
+  filter: number = gl.NEAREST,
+): WebGLTexture {
+  const t = gl.createTexture();
+  if (!t) throw new Error('createTexture failed');
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
+  return t;
+}

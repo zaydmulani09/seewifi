@@ -289,3 +289,34 @@ void main() {
   // encode dBm into 8 bits: v = (dbm + 130) / 130 → 0.5 dB steps, filters on every GPU
   o = vec4(clamp((dbm - loss + 130.0) / 130.0, 0.0, 1.0), 0.0, 0.0, 1.0);
 }`;
+
+/** Low-res readback: (physics dBm, inside flag, naive dBm, material id). */
+export const FS_STATS = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uE;
+uniform sampler2D uMat;
+uniform sampler2D uNaive;
+uniform ivec2 uInt0;
+uniform ivec2 uIntSize;
+uniform vec2 uSrcCell;
+uniform float uDx;
+uniform float uP1m;
+uniform float uTx1m;
+uniform float uSmoothCells;
+in vec2 vUV;
+out vec4 o;
+${DBM}
+void main() {
+  vec2 c = vUV * vec2(uIntSize);
+  ivec2 i = uInt0 + ivec2(floor(c));
+  vec2 m = texelFetch(uMat, i, 0).rg;
+  int s = int(uSmoothCells + 0.5);
+  float pw = 0.0;
+  for (int b = -1; b <= 1; b++)
+    for (int a = -1; a <= 1; a++)
+      pw += texelFetch(uE, i + ivec2(a * s, b * s), 0).g;
+  pw /= 9.0;
+  float rM = length(c - uSrcCell) * uDx;
+  float dbm = physDbm(pw, rM, uP1m, uTx1m);
+  o = vec4(dbm, m.g, naiveDbm(uNaive, vUV), m.r * 255.0);
+}`;

@@ -118,3 +118,60 @@ uniform float uPxPerLambda;
 in vec2 vUV;
 out vec4 frag;
 ${DBM}
+
+vec2 sampleE(vec2 c) {
+  vec2 g = vec2(uInt0) + c - 0.5;
+  vec2 f = fract(g);
+  ivec2 i = ivec2(floor(g));
+  vec2 a = texelFetch(uE, i, 0).rg;
+  vec2 b = texelFetch(uE, i + ivec2(1, 0), 0).rg;
+  vec2 cc = texelFetch(uE, i + ivec2(0, 1), 0).rg;
+  vec2 d = texelFetch(uE, i + ivec2(1, 1), 0).rg;
+  return mix(mix(a, b, f.x), mix(cc, d, f.x), f.y);
+}
+int matAt(vec2 c) {
+  ivec2 i = uInt0 + ivec2(floor(c));
+  return int(texelFetch(uMat, i, 0).r * 255.0 + 0.5);
+}
+float insideAt(vec2 c) {
+  ivec2 i = uInt0 + ivec2(floor(c));
+  return texelFetch(uMat, i, 0).g;
+}
+vec3 heat(float dbm) {
+  // dBm → colour. Stops chosen so “good enough for video” (≈ −67) sits at orange/yellow.
+  vec3 c0 = vec3(0.043, 0.051, 0.071);  // < −95 dead
+  vec3 c1 = vec3(0.290, 0.110, 0.620);  // −84 violet
+  vec3 c2 = vec3(0.937, 0.267, 0.267);  // −74 red
+  vec3 c3 = vec3(0.984, 0.573, 0.235);  // −64 orange
+  vec3 c4 = vec3(0.992, 0.878, 0.278);  // −52 yellow
+  vec3 c5 = vec3(0.290, 0.871, 0.502);  // −40 green
+  vec3 c6 = vec3(0.640, 1.000, 0.760);  // −30 bright mint
+  float t = clamp((dbm + 95.0) / 65.0, 0.0, 1.0);
+  float s = t * 6.0;
+  vec3 c = mix(c0, c1, clamp(s, 0.0, 1.0));
+  c = mix(c, c2, clamp(s - 1.0, 0.0, 1.0));
+  c = mix(c, c3, clamp(s - 2.0, 0.0, 1.0));
+  c = mix(c, c4, clamp(s - 3.0, 0.0, 1.0));
+  c = mix(c, c5, clamp(s - 4.0, 0.0, 1.0));
+  c = mix(c, c6, clamp(s - 5.0, 0.0, 1.0));
+  return c;
+}
+// local mean of Ez² over ~half a wavelength: what a phone would report after
+// moving a few centimetres, rather than the exact standing-wave fringe
+float smoothPower(vec2 c) {
+  float s = uSmoothCells;
+  float acc = 0.0;
+  for (int j = -1; j <= 1; j++)
+    for (int i = -1; i <= 1; i++)
+      acc += sampleE(c + vec2(float(i), float(j)) * s).g;
+  return acc / 9.0;
+}
+void main() {
+  vec2 c = vUV * vec2(uIntSize);
+  vec2 e = sampleE(c);
+  float rM = length(c - uSrcCell) * uDx;
+  float dbm = physDbm(smoothPower(c), rM, uP1m, uTx1m);
+  float naive = naiveDbm(uNaive, vUV);
+  int id = matAt(c);
+  float inside = insideAt(c);
+  vec3 floorCol = vec3(0.043, 0.051, 0.071);

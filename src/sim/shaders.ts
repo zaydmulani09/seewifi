@@ -175,3 +175,9 @@ void main() {
   int id = matAt(c);
   float inside = insideAt(c);
   vec3 floorCol = vec3(0.043, 0.051, 0.071);
+
+  // wave amplitude, log-compressed and normalised to the 1 m field
+  float eRef = sqrt(2.0 * uP1m);
+  float w = e.r / eRef * uGain;
+  w = asinh(w) / asinh(uGain);
+  w = clamp(w, -1.0, 1.0);

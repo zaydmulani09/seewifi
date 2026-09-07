@@ -45,3 +45,23 @@ export interface FloatFormats {
   r: { internal: number; type: number };
   rgba: { internal: number; type: number };
 }
+
+export function floatFormats(gl: WebGL2RenderingContext): FloatFormats {
+  if (gl.getExtension('EXT_color_buffer_float')) {
+    return {
+      full: true,
+      rg: { internal: gl.RG32F, type: gl.FLOAT },
+      r: { internal: gl.R32F, type: gl.FLOAT },
+      rgba: { internal: gl.RGBA32F, type: gl.FLOAT },
+    };
+  }
+  if (gl.getExtension('EXT_color_buffer_half_float')) {
+    return {
+      full: false,
+      rg: { internal: gl.RG16F, type: gl.HALF_FLOAT },
+      r: { internal: gl.R16F, type: gl.HALF_FLOAT },
+      rgba: { internal: gl.RGBA16F, type: gl.HALF_FLOAT },
+    };
+  }
+  throw new Error('This browser cannot render to floating-point textures (EXT_color_buffer_float missing).');
+}

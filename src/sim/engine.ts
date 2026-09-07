@@ -125,3 +125,20 @@ export class Engine {
   private smoothCells = 1;
   private matData: Uint8Array;
   private statsBuf: Float32Array | Uint16Array;
+
+  constructor(gl: WebGL2RenderingContext, spec: GridSpec, opts: { stats?: boolean; naiveRes?: number; statsRes?: number } = {}) {
+    this.gl = gl;
+    this.spec = spec;
+    this.fmt = floatFormats(gl);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); // RG8 rows are 2·nx bytes; nx may be odd
+    gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+    const { nx, ny } = spec;
+    const zero = new Float32Array(nx * ny * 2);
+    for (let i = 0; i < 2; i++) {
+      const e = texture(gl, nx, ny, this.fmt.rg.internal, gl.RG, gl.FLOAT, zero);
+      const h = texture(gl, nx, ny, this.fmt.rg.internal, gl.RG, gl.FLOAT, zero);
+      this.texE.push(e); this.texH.push(h);
+      this.fbE.push(framebuffer(gl, e)); this.fbH.push(framebuffer(gl, h));
+    }
+    this.matData = new Uint8Array(nx * ny * 2);
+    this.texMat = texture(gl, nx, ny, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, this.matData);

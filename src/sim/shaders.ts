@@ -216,3 +216,9 @@ void main() {
     float line = max(step(g.x, pxM.x * 0.6), step(g.y, pxM.y * 0.6));
     col += line * 0.045;
   }
+
+  // floor-plan image under everything (tracing aid)
+  if (uBgAlpha > 0.0 && id == 0) {
+    vec3 bg = texture(uBg, vec2(vUV.x, 1.0 - vUV.y)).rgb;
+    col = mix(col, bg, uBgAlpha * 0.5);
+  }

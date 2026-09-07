@@ -17,3 +17,23 @@ export function compile(gl: WebGL2RenderingContext, type: number, src: string): 
   }
   return sh;
 }
+
+export function program(gl: WebGL2RenderingContext, vs: string, fs: string, uniforms: string[]): Program {
+  const prog = gl.createProgram();
+  if (!prog) throw new Error('createProgram failed');
+  const v = compile(gl, gl.VERTEX_SHADER, vs);
+  const f = compile(gl, gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(prog, v);
+  gl.attachShader(prog, f);
+  gl.linkProgram(prog);
+  gl.deleteShader(v);
+  gl.deleteShader(f);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog) ?? '';
+    gl.deleteProgram(prog);
+    throw new Error(`program link failed: ${log}`);
+  }
+  const uni: Record<string, WebGLUniformLocation | null> = {};
+  for (const u of uniforms) uni[u] = gl.getUniformLocation(prog, u);
+  return { prog, uni };
+}

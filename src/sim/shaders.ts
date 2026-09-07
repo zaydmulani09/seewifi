@@ -84,3 +84,12 @@ void main() {
   float pw = e.g + uK * (ez * ez - e.g);
   o = vec2(ez, pw);
 }`;
+
+/** Shared helpers for anything that maps solver data to dBm. */
+const DBM = /* glsl */ `
+float log10(float x) { return log(x) * 0.4342944819; }
+// 2D solver → 3D estimate: cylindrical spreading (1/r) is replaced by spherical (1/r²)
+float physDbm(float pw, float rM, float p1m, float tx1m) {
+  return tx1m + 10.0 * log10(max(pw, 1e-30) / p1m) - 10.0 * log10(max(rM, 1.0));
+}
+float naiveDbm(sampler2D t, vec2 uv) { return texture(t, uv).r * 130.0 - 130.0; }`;

@@ -222,3 +222,19 @@ void main() {
     vec3 bg = texture(uBg, vec2(vUV.x, 1.0 - vUV.y)).rgb;
     col = mix(col, bg, uBgAlpha * 0.5);
   }
+
+  // walls
+  if (id != 0) {
+    vec3 wc = uMatColor[id];
+    float alpha = (id == 5) ? 0.55 : 0.84;
+    col = mix(col, wc, alpha);
+    // crisp outline where the material changes
+    vec2 px = uPxCells;
+    bool edge = matAt(c + vec2(px.x, 0.0)) != id || matAt(c - vec2(px.x, 0.0)) != id ||
+                matAt(c + vec2(0.0, px.y)) != id || matAt(c - vec2(0.0, px.y)) != id;
+    if (edge) col *= 0.55;
+    if (id == 6) {
+      float stripe = step(0.5, fract((c.x + c.y) * uDx * 12.0));
+      col *= 0.9 + 0.1 * stripe;
+    }
+  }

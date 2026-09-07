@@ -89,3 +89,16 @@ export function computeCoefs(fGHz: number, dx: number, courant: number, airLossD
   }
   return { a, invEps };
 }
+
+/** Bulk attenuation inside a material, dB per metre (for the info panel). */
+export function bulkAttenuationDbPerM(m: Material, fGHz: number): number {
+  if (m.pec) return Infinity;
+  const sigma = conductivity(m, fGHz);
+  const w = 2 * Math.PI * fGHz * 1e9;
+  const eps0 = 8.8541878128e-12;
+  const epsR = m.epsR;
+  // exact α for a lossy dielectric
+  const tanD = sigma / (w * eps0 * epsR);
+  const alpha = (w / C0) * Math.sqrt(epsR) * Math.sqrt((Math.sqrt(1 + tanD * tanD) - 1) / 2);
+  return alpha * 20 * Math.LOG10E;
+}

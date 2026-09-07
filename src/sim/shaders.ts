@@ -16,3 +16,12 @@ void main() {
   vUV = p;
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
+
+/** Absorbing boundary: graded, impedance-matched electric + magnetic loss. */
+const SPONGE = /* glsl */ `
+float spongeLoss(ivec2 p, ivec2 size, int n, float smax) {
+  int d = min(min(p.x, p.y), min(size.x - 1 - p.x, size.y - 1 - p.y));
+  if (d >= n) return 0.0;
+  float t = float(n - d) / float(n);
+  return smax * t * t * t;
+}`;

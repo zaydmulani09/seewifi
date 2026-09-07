@@ -247,3 +247,45 @@ void main() {
   }
   frag = vec4(col, 1.0);
 }`;
+
+/** Distance-based "planner app" model: FSPL + fixed dB per wall crossing along the straight line. */
+export const FS_NAIVE = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uMat;
+uniform ivec2 uInt0;
+uniform ivec2 uIntSize;
+uniform vec2 uSrcCell;
+uniform float uLoss[8];
+uniform float uDx;
+uniform float uTx1m;
+in vec2 vUV;
+out vec4 o;
+${DBM}
+void main() {
+  vec2 pc = vUV * vec2(uIntSize);
+  vec2 d = pc - uSrcCell;
+  float L = length(d);
+  float dbm = uTx1m - 20.0 * log10(max(L * uDx, 1.0));
+  int n = int(min(L, 4000.0));
+  vec2 stepv = d / float(max(n, 1));
+  vec2 q = uSrcCell;
+  int prev = 0;
+  int lastCounted = 0;
+  float sinceLast = 1e9;
+  float cooldown = 0.35 / uDx; // a wall skimmed at a grazing angle still counts once
+  float loss = 0.0;
+  for (int k = 0; k < 4000; k++) {
+    if (k >= n) break;
+    q += stepv;
+    sinceLast += 1.0;
+    int id = int(texelFetch(uMat, uInt0 + ivec2(floor(q)), 0).r * 255.0 + 0.5);
+    if (id != prev && id != 0 && (id != lastCounted || sinceLast > cooldown)) {
+      loss += uLoss[id];
+      lastCounted = id;
+      sinceLast = 0.0;
+    }
+    prev = id;
+  }
+  // encode dBm into 8 bits: v = (dbm + 130) / 130 → 0.5 dB steps, filters on every GPU
+  o = vec4(clamp((dbm - loss + 130.0) / 130.0, 0.0, 1.0), 0.0, 0.0, 1.0);
+}`;

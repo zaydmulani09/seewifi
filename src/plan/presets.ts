@@ -163,3 +163,38 @@ export const PRESETS: Preset[] = [
   },
 ];
 
+
+// ---------- side views: multi-storey homes ----------
+// The same solver, cut vertically: floors are slabs, the stairwell is a gap in them.
+
+PRESETS.push({
+  key: 'house-section',
+  name: 'Two-storey house · side view',
+  blurb: 'Wood-frame house cut down the middle. Router on the floor behind the TV; bedroom upstairs on the far side.',
+  plan: {
+    wM: 12, hM: 8, trace: null, section: true,
+    strokes: [
+      seg('concrete', [[0.4, 7.45], [11.6, 7.45]], 0.3),            // ground slab
+      seg('wood', [[0.4, 2.1], [0.4, 7.6]], 0.15),                   // exterior walls
+      seg('wood', [[11.6, 2.1], [11.6, 7.6]], 0.15),
+      seg('glass', [[0.4, 5.6], [0.4, 6.6]], 0.15),                  // windows
+      seg('glass', [[11.6, 5.6], [11.6, 6.6]], 0.15),
+      seg('glass', [[0.4, 2.9], [0.4, 3.9]], 0.15),
+      seg('glass', [[11.6, 2.9], [11.6, 3.9]], 0.15),
+      seg('wood', [[0.4, 4.85], [7.0, 4.85]], 0.28),                 // first floor (joists + boards), stairwell gap
+      seg('wood', [[8.3, 4.85], [11.6, 4.85]], 0.28),
+      seg('drywall', [[0.4, 2.1], [11.6, 2.1]], 0.012),              // ceiling
+      seg('wood', [[0.4, 2.1], [6.0, 0.5], [11.6, 2.1]], 0.12),      // roof
+      seg('drywall', [[4.2, 4.85], [4.2, 6.4]]),                     // ground-floor wall with a doorway
+      seg('drywall', [[8.3, 4.85], [8.3, 6.0]]),                     // wall beside the stairs
+      seg('drywall', [[3.8, 2.1], [3.8, 3.9]]),                      // upstairs walls
+      seg('drywall', [[8.3, 2.1], [8.3, 3.9]]),
+      seg('wood', [[7.0, 7.3], [8.3, 4.85]], 0.05),                  // the stairs
+      blob('metal', 10.9, 6.9, 0.8, 0.7, true),                      // fridge
+      blob('metal', 0.72, 6.9, 0.6, 0.08, true),                     // radiator
+      blob('metal', 2.2, 6.6, 1.3, 0.04, false),                     // the TV
+    ],
+  },
+  router: [1.0, 7.1],
+  probe: [10.4, 3.4],
+});

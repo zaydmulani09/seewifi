@@ -100,3 +100,16 @@ function deserialize(b: Uint8Array): SharedState {
   if (!(wM > 0 && hM > 0 && wM < 200 && hM < 200)) throw new Error('bad size');
   return { plan: { wM, hM, strokes, trace, section }, fGHz, router, probe, mode };
 }
+
+function b64url(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64url(s: string): Uint8Array {
+  const t = s.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(t + '==='.slice((t.length + 3) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}

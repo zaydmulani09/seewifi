@@ -335,3 +335,36 @@ export class Engine {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
+
+  /** Draw the field to the currently bound default framebuffer. */
+  render(canvasW: number, canvasH: number, mode: RenderMode, split: number, gain: number, timeS: number): void {
+    const gl = this.gl;
+    const { sponge, ix, iy, dx } = this.spec;
+    gl.useProgram(this.pR.prog);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvasW, canvasH);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texE[this.cur]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texMat);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.texNaive);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.texBg);
+    gl.uniform1i(this.pR.uni.uE, 0);
+    gl.uniform1i(this.pR.uni.uMat, 1);
+    gl.uniform1i(this.pR.uni.uNaive, 2);
+    gl.uniform1i(this.pR.uni.uBg, 3);
+    gl.uniform1f(this.pR.uni.uBgAlpha, this.bgAlpha);
+    gl.uniform2i(this.pR.uni.uInt0, sponge, sponge);
+    gl.uniform2i(this.pR.uni.uIntSize, ix, iy);
+    gl.uniform2f(this.pR.uni.uSrcCell, this.srcX, this.srcY);
+    gl.uniform1f(this.pR.uni.uDx, dx);
+    gl.uniform1f(this.pR.uni.uP1m, this.p1m);
+    gl.uniform1f(this.pR.uni.uTx1m, TX_1M_DBM);
+    gl.uniform1i(this.pR.uni.uMode, mode);
+    gl.uniform1f(this.pR.uni.uSplit, split);
+    gl.uniform1f(this.pR.uni.uGain, gain);
+    gl.uniform2f(this.pR.uni.uPxCells, ix / canvasW, iy / canvasH);
+    gl.uniform3fv(this.pR.uni.uMatColor, this.matColors);
+    gl.uniform1f(this.pR.uni.uTime, timeS);
+    gl.uniform1f(this.pR.uni.uSmoothCells, this.smoothCells);
+    gl.uniform1f(this.pR.uni.uPxPerLambda, (this.spec.cpw * canvasW) / ix);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }

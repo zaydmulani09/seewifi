@@ -59,3 +59,22 @@ export function rasterize(plan: Plan, ix: number, iy: number): Raster {
   ctx.fillRect(0, 0, ix, iy);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+
+  if (plan.trace) {
+    const t = plan.trace;
+    // nearest-neighbour resample of the traced bitmap over the room
+    const img = ctx.createImageData(ix, iy);
+    const v = t.m * 32;
+    for (let j = 0; j < iy; j++) {
+      const tj = Math.min(t.h - 1, Math.floor((j / iy) * t.h));
+      for (let i = 0; i < ix; i++) {
+        const ti = Math.min(t.w - 1, Math.floor((i / ix) * t.w));
+        if (t.bits[tj * t.w + ti]) {
+          const o = (j * ix + i) * 4;
+          img.data[o] = v; img.data[o + 3] = 255;
+        }
+      }
+    }
+    // draw through a temp canvas so strokes can layer on top
+    ctx.putImageData(img, 0, 0);
+  }

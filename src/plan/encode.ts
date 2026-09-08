@@ -113,3 +113,17 @@ function unb64url(s: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const rs = new Blob([bytes as BlobPart]).stream().pipeThrough(stream as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
+  return new Uint8Array(await new Response(rs).arrayBuffer());
+}
+
+export async function encodeState(s: SharedState): Promise<string> {
+  const raw = serialize(s);
+  if (typeof CompressionStream !== 'undefined') {
+    const z = await pipe(raw, new CompressionStream('deflate-raw'));
+    return 'z' + b64url(z);
+  }
+  return 'r' + b64url(raw);
+}

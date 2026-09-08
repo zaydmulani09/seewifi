@@ -222,3 +222,12 @@ export class Engine {
     this.srcY = Math.min(iy - 1, Math.max(0, (this.spec.hM - yM) / dx));
     void iy;
   }
+
+  get sourceM(): { x: number; y: number } {
+    return { x: this.srcX * this.spec.dx, y: this.spec.hM - this.srcY * this.spec.dx };
+  }
+
+  /** Fire a single wave packet from the router instead of the continuous carrier. */
+  firePulse(): void {
+    this.pulseAt = this.steps;
+  }

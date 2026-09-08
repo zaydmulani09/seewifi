@@ -316,3 +316,22 @@ export class Engine {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.flush(); // keep driver submissions small: Windows TDR kills >2 s GPU batches
   }
+
+  /** Recompute the distance-model heatmap (call when router or walls change). */
+  computeNaive(): void {
+    const gl = this.gl;
+    const { sponge, ix, iy, dx } = this.spec;
+    gl.useProgram(this.pN.prog);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbNaive);
+    gl.viewport(0, 0, this.naiveW, this.naiveH);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texMat);
+    gl.uniform1i(this.pN.uni.uMat, 0);
+    gl.uniform2i(this.pN.uni.uInt0, sponge, sponge);
+    gl.uniform2i(this.pN.uni.uIntSize, ix, iy);
+    gl.uniform2f(this.pN.uni.uSrcCell, this.srcX, this.srcY);
+    gl.uniform1fv(this.pN.uni.uLoss, this.naiveLoss);
+    gl.uniform1f(this.pN.uni.uDx, dx);
+    gl.uniform1f(this.pN.uni.uTx1m, TX_1M_DBM);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }

@@ -392,3 +392,19 @@ export class Engine {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.readPixels(0, 0, this.statsW, this.statsH, gl.RGBA, this.fmt.full ? gl.FLOAT : gl.HALF_FLOAT, this.statsBuf);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    const n = this.statsW * this.statsH;
+    const dbm = new Float32Array(n);
+    const naive = new Float32Array(n);
+    const inside = new Uint8Array(n);
+    const mat = new Uint8Array(n);
+    const b = this.statsBuf;
+    const rd = this.fmt.full ? (i: number) => (b as Float32Array)[i] : (i: number) => halfToFloat((b as Uint16Array)[i]);
+    for (let i = 0; i < n; i++) {
+      dbm[i] = rd(i * 4);
+      inside[i] = rd(i * 4 + 1) > 0.5 ? 1 : 0;
+      naive[i] = rd(i * 4 + 2);
+      mat[i] = Math.round(rd(i * 4 + 3));
+    }
+    return { w: this.statsW, h: this.statsH, dbm, naive, inside, mat };
+  }

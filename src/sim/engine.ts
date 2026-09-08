@@ -277,3 +277,35 @@ export class Engine {
       gl.uniform1f(this.pH.uni.uSmax, this.smax);
       gl.uniform1f(this.pH.uni.uS, COURANT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // E pass
+      this.phase += dphase;
+      const T = cpw / COURANT; // period in steps
+      let env: number;
+      if (this.pulseAt >= 0) {
+        // one wave packet: a Gaussian envelope three periods wide, then silence
+        const t = (this.steps - this.pulseAt - 3 * T) / T;
+        env = t < 3 ? Math.exp(-t * t) : 0;
+      } else {
+        env = Math.min(1, (this.steps - this.cwStart) / (3 * T));
+      }
+      const ramp = env;
+      gl.useProgram(this.pE.prog);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbE[o]);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texE[c]);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texH[o]);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.texMat);
+      gl.uniform1i(this.pE.uni.uE, 0);
+      gl.uniform1i(this.pE.uni.uH, 1);
+      gl.uniform1i(this.pE.uni.uMat, 2);
+      gl.uniform2i(this.pE.uni.uSize, nx, ny);
+      gl.uniform1i(this.pE.uni.uSponge, sponge);
+      gl.uniform1f(this.pE.uni.uSmax, this.smax);
+      gl.uniform1f(this.pE.uni.uS, COURANT);
+      gl.uniform1fv(this.pE.uni.uA, this.coefA);
+      gl.uniform1fv(this.pE.uni.uInvEps, this.coefInvEps);
+      gl.uniform2i(this.pE.uni.uSrc, src[0], src[1]);
+      gl.uniform1f(this.pE.uni.uSrcAmp, this.srcAmp * ramp);
+      gl.uniform1f(this.pE.uni.uPhase, this.phase);
+      gl.uniform1f(this.pE.uni.uK, this.k);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);

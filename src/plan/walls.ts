@@ -31,3 +31,11 @@ export interface Plan {
   /** true when the drawing is a vertical cross-section (floors stacked), not a floor plan */
   section?: boolean;
 }
+
+export interface Raster {
+  ids: Uint8Array;
+  inside: Uint8Array;
+  /** cells that are air and inside */
+  insideCount: number;
+  airCount: number;
+}

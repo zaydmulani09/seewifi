@@ -214,3 +214,11 @@ export class Engine {
       this.bgAlpha = 0;
     }
   }
+
+  /** Router position in metres (interior coordinates, y down). */
+  setSource(xM: number, yM: number): void {
+    const { dx, ix, iy } = this.spec;
+    this.srcX = Math.min(ix - 1, Math.max(0, xM / dx));
+    this.srcY = Math.min(iy - 1, Math.max(0, (this.spec.hM - yM) / dx));
+    void iy;
+  }

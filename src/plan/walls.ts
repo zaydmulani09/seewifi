@@ -140,3 +140,17 @@ function floodInside(ids: Uint8Array, ix: number, iy: number, airCount: number):
   }
   return { inside, insideCount };
 }
+
+/** Snap a point to a nearby stroke endpoint (helps close rooms). */
+export function snapToEndpoints(plan: Plan, x: number, y: number, tol: number): [number, number] {
+  let best: [number, number] = [x, y];
+  let bd = tol * tol;
+  for (const s of plan.strokes) {
+    if (s.m === AIR_ID) continue;
+    for (const p of [s.pts[0], s.pts[s.pts.length - 1]]) {
+      const d = (p[0] - x) ** 2 + (p[1] - y) ** 2;
+      if (d < bd) { bd = d; best = [p[0], p[1]]; }
+    }
+  }
+  return best;
+}

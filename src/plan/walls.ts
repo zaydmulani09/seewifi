@@ -111,3 +111,32 @@ export function rasterize(plan: Plan, ix: number, iy: number): Raster {
   const { inside, insideCount } = floodInside(ids, ix, iy, airCount);
   return { ids, inside, insideCount, airCount };
 }
+
+/** Cells that are air but not reachable from the border through air. */
+function floodInside(ids: Uint8Array, ix: number, iy: number, airCount: number): { inside: Uint8Array; insideCount: number } {
+  const outside = new Uint8Array(ix * iy);
+  const stack = new Int32Array(ix * iy);
+  let sp = 0;
+  const push = (p: number) => { if (ids[p] === AIR_ID && !outside[p]) { outside[p] = 1; stack[sp++] = p; } };
+  for (let i = 0; i < ix; i++) { push(i); push((iy - 1) * ix + i); }
+  for (let j = 0; j < iy; j++) { push(j * ix); push(j * ix + ix - 1); }
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % ix, y = (p / ix) | 0;
+    if (x > 0) push(p - 1);
+    if (x < ix - 1) push(p + 1);
+    if (y > 0) push(p - ix);
+    if (y < iy - 1) push(p + ix);
+  }
+  const inside = new Uint8Array(ix * iy);
+  let insideCount = 0;
+  for (let p = 0; p < ids.length; p++) {
+    if (ids[p] === AIR_ID && !outside[p]) { inside[p] = 1; insideCount++; }
+  }
+  // no enclosed home drawn → everything counts
+  if (insideCount < airCount * 0.05) {
+    insideCount = 0;
+    for (let p = 0; p < ids.length; p++) { if (ids[p] === AIR_ID) { inside[p] = 1; insideCount++; } }
+  }
+  return { inside, insideCount };
+}

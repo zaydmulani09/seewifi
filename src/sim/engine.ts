@@ -408,3 +408,11 @@ export class Engine {
     }
     return { w: this.statsW, h: this.statsH, dbm, naive, inside, mat };
   }
+
+  dispose(): void {
+    const gl = this.gl;
+    for (const t of [...this.texE, ...this.texH, this.texMat, this.texNaive, this.texStats, this.texBg]) gl.deleteTexture(t);
+    for (const f of [...this.fbE, ...this.fbH, this.fbNaive, this.fbStats]) gl.deleteFramebuffer(f);
+    for (const p of [this.pH, this.pE, this.pR, this.pN, this.pS]) gl.deleteProgram(p.prog);
+  }
+}

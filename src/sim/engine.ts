@@ -237,3 +237,20 @@ export class Engine {
     this.pulseAt = -1;
     this.cwStart = this.steps;
   }
+
+  get pulsing(): boolean { return this.pulseAt >= 0; }
+
+  reset(): void {
+    const gl = this.gl;
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbE[i]);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbH[i]);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.steps = 0;
+    this.phase = 0;
+    this.cwStart = 0;
+    this.pulseAt = -1;
+  }

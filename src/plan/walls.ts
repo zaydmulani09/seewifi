@@ -13,3 +13,12 @@ export interface Stroke {
   /** points in metres, y down */
   pts: [number, number][];
 }
+
+export interface TraceLayer {
+  w: number;
+  h: number;
+  /** 1 = wall, covers the whole room rectangle */
+  bits: Uint8Array;
+  /** material id to paint */
+  m: number;
+}

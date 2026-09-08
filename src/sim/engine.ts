@@ -368,3 +368,27 @@ export class Engine {
     gl.uniform1f(this.pR.uni.uPxPerLambda, (this.spec.cpw * canvasW) / ix);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+
+  /** Synchronous low-res readback of the signal maps. Cheap enough at ~4 Hz. */
+  readStats(): StatsFrame {
+    const gl = this.gl;
+    const { sponge, ix, iy, dx } = this.spec;
+    gl.useProgram(this.pS.prog);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbStats);
+    gl.viewport(0, 0, this.statsW, this.statsH);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texE[this.cur]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texMat);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.texNaive);
+    gl.uniform1i(this.pS.uni.uE, 0);
+    gl.uniform1i(this.pS.uni.uMat, 1);
+    gl.uniform1i(this.pS.uni.uNaive, 2);
+    gl.uniform2i(this.pS.uni.uInt0, sponge, sponge);
+    gl.uniform2i(this.pS.uni.uIntSize, ix, iy);
+    gl.uniform2f(this.pS.uni.uSrcCell, this.srcX, this.srcY);
+    gl.uniform1f(this.pS.uni.uDx, dx);
+    gl.uniform1f(this.pS.uni.uP1m, this.p1m);
+    gl.uniform1f(this.pS.uni.uTx1m, TX_1M_DBM);
+    gl.uniform1f(this.pS.uni.uSmoothCells, this.smoothCells);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, this.statsW, this.statsH, gl.RGBA, this.fmt.full ? gl.FLOAT : gl.HALF_FLOAT, this.statsBuf);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);

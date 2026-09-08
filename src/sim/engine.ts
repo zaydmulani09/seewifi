@@ -416,3 +416,33 @@ export class Engine {
     for (const p of [this.pH, this.pE, this.pR, this.pN, this.pS]) gl.deleteProgram(p.prog);
   }
 }
+
+/**
+ * Measure the running mean of Ez² at 1 m from the source in free space, on a
+ * grid with the same spacing. This anchors the dBm scale: the field at 1 m is
+ * defined to be TX_1M_DBM.
+ */
+/**
+ * Measure solver throughput (cell-updates per second) on a 512² grid so the
+ * main grid can be sized to the GPU. Includes a warm-up so shader compilation
+ * doesn't count.
+ */
+export let benchmarkMs = 0;
+export function benchmark(gl: WebGL2RenderingContext): number {
+  const spec = planGrid(5.12, 5.12, 2.4, 512 * 512, 20);
+  const eng = new Engine(gl, spec, { statsRes: 16, naiveRes: 16 });
+  try {
+    eng.setMaterials(new Uint8Array(spec.ix * spec.iy), new Uint8Array(spec.ix * spec.iy).fill(1));
+    eng.step(10);
+    gl.finish();
+    const t0 = performance.now();
+    eng.step(80);
+    // readPixels is a hard sync point everywhere; finish() alone is not on some ANGLE backends
+    eng.readStats();
+    const ms = performance.now() - t0;
+    benchmarkMs = ms;
+    return ms > 0.5 ? (80 * 2 * spec.nx * spec.ny) / (ms / 1000) : 0;
+  } finally {
+    eng.dispose();
+  }
+}

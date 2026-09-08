@@ -48,3 +48,14 @@ function getCanvas(w: number, h: number): { c: HTMLCanvasElement | OffscreenCanv
   const ctx = scratch.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
   return { c: scratch, ctx };
 }
+
+/** Rasterise the plan to an ix×iy grid of material ids (row 0 = bottom, matching the solver). */
+export function rasterize(plan: Plan, ix: number, iy: number): Raster {
+  const dx = plan.wM / ix;
+  const { ctx } = getCanvas(ix, iy);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgb(0,0,0)';
+  ctx.fillRect(0, 0, ix, iy);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';

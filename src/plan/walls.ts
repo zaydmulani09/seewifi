@@ -22,3 +22,12 @@ export interface TraceLayer {
   /** material id to paint */
   m: number;
 }
+
+export interface Plan {
+  wM: number;
+  hM: number;
+  strokes: Stroke[];
+  trace: TraceLayer | null;
+  /** true when the drawing is a vertical cross-section (floors stacked), not a floor plan */
+  section?: boolean;
+}

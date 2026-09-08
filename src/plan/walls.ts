@@ -171,3 +171,14 @@ export function simplify(pts: [number, number][], eps: number): [number, number]
   }
   return [a, b];
 }
+
+function pointSegDist(p: [number, number], a: [number, number], b: [number, number]): number {
+  const vx = b[0] - a[0], vy = b[1] - a[1];
+  const wx = p[0] - a[0], wy = p[1] - a[1];
+  const c1 = vx * wx + vy * wy;
+  if (c1 <= 0) return Math.hypot(wx, wy);
+  const c2 = vx * vx + vy * vy;
+  if (c2 <= c1) return Math.hypot(p[0] - b[0], p[1] - b[1]);
+  const t = c1 / c2;
+  return Math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vy));
+}

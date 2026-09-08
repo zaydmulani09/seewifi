@@ -202,3 +202,15 @@ export class Engine {
     gl.bindTexture(gl.TEXTURE_2D, this.texMat);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nx, this.spec.ny, gl.RG, gl.UNSIGNED_BYTE, d);
   }
+
+  setBackground(img: TexImageSource | null, alpha: number): void {
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.texBg);
+    if (img) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      this.bgAlpha = alpha;
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+      this.bgAlpha = 0;
+    }
+  }

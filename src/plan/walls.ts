@@ -78,3 +78,21 @@ export function rasterize(plan: Plan, ix: number, iy: number): Raster {
     // draw through a temp canvas so strokes can layer on top
     ctx.putImageData(img, 0, 0);
   }
+
+  for (const s of plan.strokes) {
+    if (s.pts.length === 0) continue;
+    const v = s.m * 32;
+    ctx.strokeStyle = `rgb(${v},0,0)`;
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = Math.max(1, s.w / dx);
+    if (s.pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(s.pts[0][0] / dx, s.pts[0][1] / dx, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(s.pts[0][0] / dx, s.pts[0][1] / dx);
+    for (let k = 1; k < s.pts.length; k++) ctx.lineTo(s.pts[k][0] / dx, s.pts[k][1] / dx);
+    ctx.stroke();
+  }

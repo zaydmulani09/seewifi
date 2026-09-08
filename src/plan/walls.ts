@@ -154,3 +154,20 @@ export function snapToEndpoints(plan: Plan, x: number, y: number, tol: number): 
   }
   return best;
 }
+
+/** Ramer–Douglas–Peucker simplification for freehand strokes. */
+export function simplify(pts: [number, number][], eps: number): [number, number][] {
+  if (pts.length < 3) return pts;
+  const dmax = { d: 0, i: 0 };
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = pointSegDist(pts[i], a, b);
+    if (d > dmax.d) { dmax.d = d; dmax.i = i; }
+  }
+  if (dmax.d > eps) {
+    const l = simplify(pts.slice(0, dmax.i + 1), eps);
+    const r = simplify(pts.slice(dmax.i), eps);
+    return l.slice(0, -1).concat(r);
+  }
+  return [a, b];
+}

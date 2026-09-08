@@ -231,3 +231,9 @@ export class Engine {
   firePulse(): void {
     this.pulseAt = this.steps;
   }
+
+  /** Back to the continuous carrier (with a soft ramp). */
+  resumeCarrier(): void {
+    this.pulseAt = -1;
+    this.cwStart = this.steps;
+  }

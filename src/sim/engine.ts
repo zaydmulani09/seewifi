@@ -309,3 +309,10 @@ export class Engine {
       gl.uniform1f(this.pE.uni.uPhase, this.phase);
       gl.uniform1f(this.pE.uni.uK, this.k);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      this.cur = o;
+      this.steps++;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.flush(); // keep driver submissions small: Windows TDR kills >2 s GPU batches
+  }

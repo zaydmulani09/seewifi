@@ -254,3 +254,26 @@ export class Engine {
     this.cwStart = 0;
     this.pulseAt = -1;
   }
+
+  step(n: number): void {
+    const gl = this.gl;
+    const { nx, ny, sponge, cpw } = this.spec;
+    const dphase = (2 * Math.PI * COURANT) / cpw;
+    const src = [Math.round(this.srcX) + sponge, Math.round(this.srcY) + sponge];
+    gl.viewport(0, 0, nx, ny);
+    gl.disable(gl.BLEND);
+
+    for (let s = 0; s < n; s++) {
+      const c = this.cur, o = 1 - this.cur;
+      // H pass
+      gl.useProgram(this.pH.prog);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbH[o]);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texE[c]);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texH[c]);
+      gl.uniform1i(this.pH.uni.uE, 0);
+      gl.uniform1i(this.pH.uni.uH, 1);
+      gl.uniform2i(this.pH.uni.uSize, nx, ny);
+      gl.uniform1i(this.pH.uni.uSponge, sponge);
+      gl.uniform1f(this.pH.uni.uSmax, this.smax);
+      gl.uniform1f(this.pH.uni.uS, COURANT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);

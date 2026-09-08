@@ -96,3 +96,18 @@ export function rasterize(plan: Plan, ix: number, iy: number): Raster {
     for (let k = 1; k < s.pts.length; k++) ctx.lineTo(s.pts[k][0] / dx, s.pts[k][1] / dx);
     ctx.stroke();
   }
+
+  const data = ctx.getImageData(0, 0, ix, iy).data;
+  const ids = new Uint8Array(ix * iy);
+  let airCount = 0;
+  for (let j = 0; j < iy; j++) {
+    const srcRow = (iy - 1 - j) * ix; // flip: canvas y-down → solver row 0 at bottom
+    for (let i = 0; i < ix; i++) {
+      const id = Math.min(7, Math.round(data[(srcRow + i) * 4] / 32));
+      ids[j * ix + i] = id;
+      if (id === AIR_ID) airCount++;
+    }
+  }
+  const { inside, insideCount } = floodInside(ids, ix, iy, airCount);
+  return { ids, inside, insideCount, airCount };
+}

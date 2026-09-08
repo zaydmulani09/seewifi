@@ -198,3 +198,40 @@ PRESETS.push({
   router: [1.0, 7.1],
   probe: [10.4, 3.4],
 });
+
+PRESETS.push({
+  key: 'townhouse-section',
+  name: 'Concrete townhouse · side view',
+  blurb: 'Three floors of reinforced slab. The only way up is the stairwell, and the doors are shut.',
+  plan: {
+    wM: 12, hM: 8, trace: null, section: true,
+    strokes: [
+      seg('concrete', [[0.4, 0.55], [11.6, 0.55]], 0.25),            // roof slab
+      seg('concrete', [[0.4, 3.0], [9.6, 3.0]], 0.25),               // floor slabs, stopping at the stairwell
+      seg('concrete', [[0.4, 5.4], [9.6, 5.4]], 0.25),
+      seg('concrete', [[0.4, 7.7], [11.6, 7.7]], 0.3),               // ground
+      seg('concrete', [[0.4, 0.55], [0.4, 7.7]], 0.25),              // exterior walls
+      seg('concrete', [[11.6, 0.55], [11.6, 7.7]], 0.25),
+      seg('glass', [[0.4, 1.2], [0.4, 2.4]], 0.25),                  // windows
+      seg('glass', [[0.4, 3.7], [0.4, 4.9]], 0.25),
+      seg('glass', [[0.4, 6.1], [0.4, 7.3]], 0.25),
+      seg('concrete', [[9.6, 0.55], [9.6, 2.0]], 0.15),              // stairwell wall with a door per floor
+      seg('concrete', [[9.6, 2.9], [9.6, 4.4]], 0.15),
+      seg('concrete', [[9.6, 5.3], [9.6, 6.7]], 0.15),
+      seg('wood', [[9.6, 2.0], [9.6, 2.9]]),                         // doors (closed)
+      seg('wood', [[9.6, 4.4], [9.6, 5.3]]),
+      seg('wood', [[9.6, 6.7], [9.6, 7.6]]),
+      seg('wood', [[9.75, 7.55], [11.45, 5.45]], 0.05),              // stair flights
+      seg('wood', [[11.45, 5.3], [9.75, 3.1]], 0.05),
+      seg('wood', [[9.75, 2.9], [11.45, 0.75]], 0.05),
+      seg('drywall', [[5.0, 0.55], [5.0, 2.2]]),                     // one partition per floor
+      seg('drywall', [[5.0, 3.0], [5.0, 4.6]]),
+      seg('drywall', [[5.0, 5.4], [5.0, 7.0]]),
+      blob('metal', 7.6, 7.2, 0.6, 0.7, true),                       // fridge, ground floor
+    ],
+  },
+  router: [1.0, 7.4],
+  probe: [1.6, 2.6],
+});
+
+export const DEFAULT_PRESET = PRESETS[0];

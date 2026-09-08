@@ -446,3 +446,39 @@ export function benchmark(gl: WebGL2RenderingContext): number {
     eng.dispose();
   }
 }
+
+export function calibrate(gl: WebGL2RenderingContext, dx: number, fGHz: number): number {
+  const rCells = Math.round(1 / dx);
+  const side = (rCells + 24) * 2 * dx;
+  const spec = planGrid(side, side, fGHz, Number.MAX_SAFE_INTEGER);
+  // planGrid picks its own dx; force ours
+  const forced: GridSpec = { ...spec, dx, cpw: C0 / (fGHz * 1e9) / dx, ix: Math.round(side / dx), iy: Math.round(side / dx) };
+  forced.nx = forced.ix + 2 * forced.sponge;
+  forced.ny = forced.iy + 2 * forced.sponge;
+  forced.dt = (COURANT * dx) / C0;
+  const eng = new Engine(gl, forced, { statsRes: forced.ix });
+  const ids = new Uint8Array(forced.ix * forced.iy);
+  const inside = new Uint8Array(forced.ix * forced.iy).fill(1);
+  eng.setMaterials(ids, inside);
+  eng.srcX = forced.ix / 2;
+  eng.srcY = forced.iy / 2;
+  eng.p1m = 1; // so the stats pass returns 10·log10(P) at r = 1 m (no spreading correction applied there)
+  eng.computeNaive();
+  // wait for the wave front to pass 1 m and the running mean to settle
+  const period = forced.cpw / COURANT;
+  const total = Math.ceil((rCells + 24) / COURANT + 12 * period);
+  eng.step(total);
+  const st = eng.readStats();
+  let sum = 0, cnt = 0;
+  const N = 96;
+  for (let a = 0; a < N; a++) {
+    const th = (a / N) * Math.PI * 2;
+    const x = Math.round(eng.srcX + rCells * Math.cos(th));
+    const y = Math.round(eng.srcY + rCells * Math.sin(th));
+    if (x < 0 || y < 0 || x >= st.w || y >= st.h) continue;
+    const v = st.dbm[y * st.w + x] - TX_1M_DBM; // stats pass adds TX_1M_DBM; undo it → 10·log10(P)
+    if (Number.isFinite(v)) { sum += Math.pow(10, v / 10); cnt++; }
+  }
+  eng.dispose();
+  return cnt ? sum / cnt : 1;
+}

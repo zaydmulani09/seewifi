@@ -4,3 +4,12 @@
  * material-id grid whenever the solver grid or the plan changes.
  */
 import { AIR_ID } from '../sim/materials';
+
+export interface Stroke {
+  /** material id */
+  m: number;
+  /** width in metres */
+  w: number;
+  /** points in metres, y down */
+  pts: [number, number][];
+}

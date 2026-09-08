@@ -28,3 +28,12 @@ class Writer {
   varint(v: number) { let x = Math.max(0, Math.round(v)); while (x >= 128) { this.u8((x & 127) | 128); x >>>= 7; } this.u8(x); }
   bytes(): Uint8Array { return this.buf.slice(0, this.n); }
 }
+
+class Reader {
+  private i = 0;
+  constructor(private b: Uint8Array) {}
+  get eof() { return this.i >= this.b.length; }
+  u8() { if (this.i >= this.b.length) throw new Error('eof'); return this.b[this.i++]; }
+  u16() { const lo = this.u8(); const hi = this.u8(); return lo | (hi << 8); }
+  varint() { let x = 0, s = 0; for (;;) { const b = this.u8(); x |= (b & 127) << s; if (!(b & 128)) return x >>> 0; s += 7; if (s > 35) throw new Error('varint'); } }
+}

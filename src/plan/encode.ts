@@ -64,3 +64,39 @@ function serialize(s: SharedState): Uint8Array {
   } else w.u8(0);
   return w.bytes();
 }
+
+function deserialize(b: Uint8Array): SharedState {
+  const r = new Reader(b);
+  const v = r.u8();
+  if (v !== VERSION) throw new Error('unsupported version');
+  const wM = r.u16() / 100, hM = r.u16() / 100;
+  const fGHz = FREQS[Math.min(2, r.u8())];
+  const router: [number, number] = [r.u16() / 100, r.u16() / 100];
+  const px = r.u16(), py = r.u16();
+  const probe: [number, number] | null = px === 65535 ? null : [px / 100, py / 100];
+  const flags = r.u8();
+  const mode = flags & 15;
+  const section = (flags & 16) !== 0;
+  const n = r.u16();
+  const strokes: Stroke[] = [];
+  for (let i = 0; i < n; i++) {
+    const m = r.u8(); const w = r.u16() / 1000; const k = r.u16();
+    const pts: [number, number][] = [];
+    for (let j = 0; j < k; j++) pts.push([r.u16() / 100, r.u16() / 100]);
+    strokes.push({ m, w, pts });
+  }
+  let trace: TraceLayer | null = null;
+  if (r.u8() === 1) {
+    const w = r.u16(), h = r.u16(), m = r.u8();
+    const bits = new Uint8Array(w * h);
+    let cur = 0, i = 0;
+    while (i < bits.length && !r.eof) {
+      const run = r.varint();
+      if (cur) bits.fill(1, i, Math.min(bits.length, i + run));
+      i += run; cur ^= 1;
+    }
+    trace = { w, h, bits, m };
+  }
+  if (!(wM > 0 && hM > 0 && wM < 200 && hM < 200)) throw new Error('bad size');
+  return { plan: { wM, hM, strokes, trace, section }, fGHz, router, probe, mode };
+}

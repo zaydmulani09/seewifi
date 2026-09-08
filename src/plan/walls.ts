@@ -1,0 +1,6 @@
+/**
+ * Floor plan model: a list of vector strokes in metres (y down), plus an
+ * optional traced bitmap from an uploaded floor-plan image. Rasterised to a
+ * material-id grid whenever the solver grid or the plan changes.
+ */
+import { AIR_ID } from '../sim/materials';

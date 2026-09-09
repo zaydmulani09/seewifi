@@ -8,3 +8,9 @@ export function toast(msg: string, ms = 2600): void {
   window.clearTimeout(timer);
   timer = window.setTimeout(() => { el.hidden = true; }, ms);
 }
+
+export function $<T extends HTMLElement = HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`missing #${id}`);
+  return el as T;
+}

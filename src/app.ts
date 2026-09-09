@@ -192,3 +192,15 @@ export class App {
     this.placeMarkers();
     this.scheduleHash();
   }
+
+  private snapshot(): Snapshot {
+    return { strokes: this.plan.strokes, trace: this.plan.trace };
+  }
+
+  private restore(s: Snapshot): void {
+    this.plan.strokes = s.strokes;
+    this.plan.trace = s.trace;
+    if (!s.trace) { this.bgImage = null; this.engine.setBackground(null, 0); }
+    this.uploadPlan();
+    this.updateUndoButtons();
+  }

@@ -68,3 +68,19 @@ export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> 
       }
       return true;
     };
+
+    // phone positions: a lattice ~1.5–2.5 m apart over the inside floor
+    const areaM2 = (ras.insideCount * spec.dx * spec.dx);
+    const spacing = Math.max(1.2, Math.min(2.6, Math.sqrt(areaM2 / 20)));
+    const nxP = Math.max(2, Math.floor(plan.wM / spacing));
+    const nyP = Math.max(2, Math.floor(plan.hM / spacing));
+    const ox = (plan.wM - (nxP - 1) * spacing) / 2;
+    const oy = (plan.hM - (nyP - 1) * spacing) / 2;
+    const phones: [number, number][] = [];
+    for (let b = 0; b < nyP; b++) {
+      for (let a = 0; a < nxP; a++) {
+        const x = ox + a * spacing, y = oy + b * spacing;
+        if (clearAt(x, y, 0.15)) phones.push([x, y]);
+      }
+    }
+    if (phones.length < 3) throw new Error('Draw an enclosed home first — the search needs floor to stand on.');

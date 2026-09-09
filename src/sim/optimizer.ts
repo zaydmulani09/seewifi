@@ -11,3 +11,10 @@
 import { Engine, planGrid, type GridSpec } from './engine';
 import { rasterize, type Plan } from '../plan/walls';
 import { AIR_ID } from './materials';
+
+export interface ScoreMap {
+  w: number;
+  h: number;
+  /** 0..1 fraction of phone positions served; NaN where a router can't go */
+  score: Float32Array;
+}

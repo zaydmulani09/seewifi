@@ -176,3 +176,13 @@ export class App {
     this.engine.computeNaive();
     this.scheduleHash();
   }
+
+  private setRouter(x: number, y: number, silent = false): void {
+    this.settleHist.length = 0;
+    const m = 0.15;
+    this.router = [Math.min(this.plan.wM - m, Math.max(m, x)), Math.min(this.plan.hM - m, Math.max(m, y))];
+    this.engine.setSource(this.router[0], this.router[1]);
+    this.engine.computeNaive();
+    this.placeMarkers();
+    if (!silent) this.scheduleHash();
+  }

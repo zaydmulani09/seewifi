@@ -132,3 +132,10 @@ export class App {
       }
     } finally { this.paused = was; }
   }
+
+  private calibrationFor(dx: number, fGHz: number): number {
+    const key = `${fGHz}:${dx.toExponential(4)}`;
+    let v = this.p1mCache.get(key);
+    if (v === undefined) { v = calibrate(this.gl, dx, fGHz); this.p1mCache.set(key, v); }
+    return v;
+  }

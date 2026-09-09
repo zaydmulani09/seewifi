@@ -84,3 +84,17 @@ export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> 
       }
     }
     if (phones.length < 3) throw new Error('Draw an enclosed home first — the search needs floor to stand on.');
+
+    const st0 = eng.readStats();
+    const w = st0.w, h = st0.h;
+    const hits = new Float32Array(w * h);
+    const sum = new Float32Array(w * h);
+    const map: ScoreMap = { w, h, score: new Float32Array(w * h).fill(NaN) };
+    const canHost = new Uint8Array(w * h);
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const xM = ((i + 0.5) / w) * plan.wM;
+        const yM = plan.hM - ((j + 0.5) / h) * plan.hM;
+        canHost[j * w + i] = clearAt(xM, yM, 0.25) ? 1 : 0;
+      }
+    }

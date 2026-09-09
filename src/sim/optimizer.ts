@@ -25,3 +25,14 @@ export interface OptimizeResult {
   phones: [number, number][];
   spec: GridSpec;
 }
+
+export interface OptimizeOptions {
+  gl: WebGL2RenderingContext;
+  plan: Plan;
+  fGHz: number;
+  calibrationFor: (dx: number, fGHz: number) => number;
+  goodDbm?: number;
+  maxCells?: number;
+  onProgress?: (done: number, total: number, map: ScoreMap, phones: [number, number][]) => void;
+  signal?: AbortSignal;
+}

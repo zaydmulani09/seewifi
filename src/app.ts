@@ -76,3 +76,41 @@ export class App {
   private dividerEl = $('divider');
   private cmpLabels = $('cmpLabels');
   private coach = $('coach');
+
+  constructor(shared: Awaited<ReturnType<typeof decodeState>>, fromLink = false) {
+    const gl = this.glCanvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('WebGL2 is not available in this browser.');
+    this.gl = gl;
+    const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
+    this.coarse = coarse;
+    this.maxCells = coarse ? 420_000 : 1_250_000;
+    this.maxSteps = coarse ? 10 : 20;
+
+    if (shared) {
+      this.plan = shared.plan;
+      this.router = shared.router;
+      this.probe = shared.probe;
+      this.fGHz = shared.fGHz;
+      this.mode = Math.min(3, Math.max(0, shared.mode)) as RenderMode;
+      this.coachShown = false;
+      if (fromLink) setTimeout(() => toast('Opened a shared plan. It is yours to edit now.', 2600), 600);
+    } else {
+      const p = DEFAULT_PRESET;
+      this.plan = { ...p.plan, strokes: p.plan.strokes.map((s) => ({ ...s, pts: s.pts.map((q) => [q[0], q[1]] as [number, number]) })) };
+      this.router = [...p.router] as [number, number];
+      this.probe = p.probe ? ([...p.probe] as [number, number]) : null;
+      this.fGHz = 5;
+    }
+    this.buildEngine();
+    this.wireUI();
+    this.coach.hidden = !this.coachShown;
+    this.layout();
+    window.addEventListener('resize', () => this.layout());
+    this.glCanvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      const fb = $('fallback');
+      fb.hidden = false;
+      fb.innerHTML = '<div>The GPU context was lost — usually a driver timeout. <a href="javascript:location.reload()">Reload</a> to restart the simulation.</div>';
+    });
+    requestAnimationFrame((t) => this.loop(t));
+  }

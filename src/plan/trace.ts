@@ -61,3 +61,22 @@ export function traceBits(src: TraceSource, threshold: number): Uint8Array {
   }
   return out;
 }
+
+export function drawBits(ctx: CanvasRenderingContext2D, src: TraceSource, bits: Uint8Array): void {
+  const { w, h } = src;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  ctx.fillStyle = '#0d1017';
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.globalAlpha = 0.35;
+  ctx.drawImage(src.canvas, 0, 0, cw, ch);
+  ctx.globalAlpha = 1;
+  const img = ctx.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    if (!bits[i]) continue;
+    img.data[i * 4] = 255; img.data[i * 4 + 1] = 182; img.data[i * 4 + 2] = 72; img.data[i * 4 + 3] = 255;
+  }
+  const tmp = document.createElement('canvas');
+  tmp.width = w; tmp.height = h;
+  tmp.getContext('2d')!.putImageData(img, 0, 0);
+  ctx.drawImage(tmp, 0, 0, cw, ch);
+}

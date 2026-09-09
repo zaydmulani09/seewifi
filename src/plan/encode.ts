@@ -127,3 +127,17 @@ export async function encodeState(s: SharedState): Promise<string> {
   }
   return 'r' + b64url(raw);
 }
+
+export async function decodeState(hash: string): Promise<SharedState | null> {
+  const m = /[#&]p=([^&]+)/.exec(hash);
+  if (!m) return null;
+  const s = m[1];
+  try {
+    const body = unb64url(s.slice(1));
+    const raw = s[0] === 'z' ? await pipe(body, new DecompressionStream('deflate-raw')) : body;
+    return deserialize(raw);
+  } catch (e) {
+    console.warn('could not decode shared plan', e);
+    return null;
+  }
+}

@@ -168,3 +168,11 @@ export class App {
     this.stats = null;
     this.updateFacts();
   }
+
+  private uploadPlan(): void {
+    this.settleHist.length = 0;
+    this.raster = rasterize(this.plan, this.spec.ix, this.spec.iy);
+    this.engine.setMaterials(this.raster.ids, this.raster.inside);
+    this.engine.computeNaive();
+    this.scheduleHash();
+  }

@@ -25,3 +25,11 @@ export function fmtSig(n: number, digits = 2): string {
   const scale = Math.pow(10, Math.max(0, mag - digits + 1));
   return (Math.round(n / scale) * scale).toLocaleString('en-US');
 }
+
+export function quality(dbm: number): { label: string; bars: number } {
+  if (dbm >= -55) return { label: 'excellent', bars: 4 };
+  if (dbm >= -67) return { label: 'good', bars: 3 };
+  if (dbm >= -75) return { label: 'fair', bars: 2 };
+  if (dbm >= -85) return { label: 'weak', bars: 1 };
+  return { label: 'dead', bars: 0 };
+}

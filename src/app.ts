@@ -186,3 +186,9 @@ export class App {
     this.placeMarkers();
     if (!silent) this.scheduleHash();
   }
+
+  private setProbe(p: [number, number] | null): void {
+    this.probe = p;
+    this.placeMarkers();
+    this.scheduleHash();
+  }

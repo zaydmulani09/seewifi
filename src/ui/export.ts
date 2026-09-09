@@ -81,3 +81,23 @@ export async function exportImage(o: ExportOptions): Promise<void> {
   ctx.textAlign = 'right';
   ctx.fillText(parts.join('  ·  '), W - 30, H + strip / 2 + 8);
   ctx.textAlign = 'left';
+
+  const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/png'));
+  if (!blob) { toast('Could not render the image'); return; }
+  const name = `seewifi-${o.fGHz}ghz-${Math.round(o.goodPct || 0)}pct.png`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  let copied = false;
+  try {
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      copied = true;
+    }
+  } catch { /* clipboard not available; download still happened */ }
+  toast(copied ? 'Image saved and copied to your clipboard — paste it anywhere' : 'Image saved');
+}

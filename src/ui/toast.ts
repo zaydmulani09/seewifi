@@ -14,3 +14,14 @@ export function $<T extends HTMLElement = HTMLElement>(id: string): T {
   if (!el) throw new Error(`missing #${id}`);
   return el as T;
 }
+
+export function fmtInt(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+export function fmtSig(n: number, digits = 2): string {
+  if (!Number.isFinite(n) || n === 0) return '0';
+  const mag = Math.floor(Math.log10(Math.abs(n)));
+  const scale = Math.pow(10, Math.max(0, mag - digits + 1));
+  return (Math.round(n / scale) * scale).toLocaleString('en-US');
+}

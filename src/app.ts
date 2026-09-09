@@ -64,3 +64,15 @@ export class App {
   private speed = 1;
   private roomLabels: { x: number; y: number; dbm: number; naive: number; areaM2: number }[] = [];
   private showLabels = true;
+
+  // DOM
+  private frame = $('frame');
+  private glCanvas = $<HTMLCanvasElement>('gl');
+  private ink = $<HTMLCanvasElement>('ink');
+  private inkCtx = this.ink.getContext('2d')!;
+  private routerEl = $('router');
+  private probeEl = $('probe');
+  private probeTip = $('probeTip');
+  private dividerEl = $('divider');
+  private cmpLabels = $('cmpLabels');
+  private coach = $('coach');

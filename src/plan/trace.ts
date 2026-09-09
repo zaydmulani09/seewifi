@@ -34,3 +34,30 @@ export function prepareTrace(img: HTMLImageElement, maxW = 900): TraceSource {
   for (let i = 0; i < w * h; i++) lum[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000;
   return { w, h, lum, canvas };
 }
+
+/** Threshold + light morphological close (fills 1px gaps so rooms stay enclosed). */
+export function traceBits(src: TraceSource, threshold: number): Uint8Array {
+  const { w, h, lum } = src;
+  const a = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) a[i] = lum[i] < threshold ? 1 : 0;
+  // dilate then erode with a 3×3 kernel
+  const dil = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 0;
+    for (let dy = -1; dy <= 1 && !v; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < w && yy < h && a[yy * w + xx]) { v = 1; break; }
+    }
+    dil[y * w + x] = v;
+  }
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 1;
+    for (let dy = -1; dy <= 1 && v; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h || !dil[yy * w + xx]) { v = 0; break; }
+    }
+    out[y * w + x] = v;
+  }
+  return out;
+}

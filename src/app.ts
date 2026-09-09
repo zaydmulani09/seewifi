@@ -114,3 +114,21 @@ export class App {
     });
     requestAnimationFrame((t) => this.loop(t));
   }
+
+  // ---------- engine lifecycle ----------
+
+  /** Advance the solver by n steps in GPU-safe chunks (used by tools and tests; the loop stays alive). */
+  async advance(n: number, chunk = 120): Promise<void> {
+    const was = this.paused;
+    this.paused = true;
+    try {
+      let done = 0;
+      while (done < n) {
+        const k = Math.min(chunk, n - done);
+        this.engine.step(k);
+        this.gl.finish();
+        done += k;
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    } finally { this.paused = was; }
+  }

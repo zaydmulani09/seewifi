@@ -18,3 +18,10 @@ export interface ScoreMap {
   /** 0..1 fraction of phone positions served; NaN where a router can't go */
   score: Float32Array;
 }
+
+export interface OptimizeResult {
+  best: { x: number; y: number; score: number; meanDbm: number };
+  map: ScoreMap;
+  phones: [number, number][];
+  spec: GridSpec;
+}

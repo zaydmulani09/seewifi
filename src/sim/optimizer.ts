@@ -36,3 +36,17 @@ export interface OptimizeOptions {
   onProgress?: (done: number, total: number, map: ScoreMap, phones: [number, number][]) => void;
   signal?: AbortSignal;
 }
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> {
+  const { gl, plan, fGHz } = o;
+  const good = o.goodDbm ?? -67;
+  const spec = planGrid(plan.wM, plan.hM, fGHz, o.maxCells ?? 450_000);
+  const ras = rasterize(plan, spec.ix, spec.iy);
+  const statsRes = Math.min(224, spec.ix);
+  const eng = new Engine(gl, spec, { statsRes, naiveRes: 32 });
+  try {
+    eng.setMaterials(ras.ids, ras.inside);
+    eng.p1m = o.calibrationFor(spec.dx, fGHz);
+    eng.computeNaive();

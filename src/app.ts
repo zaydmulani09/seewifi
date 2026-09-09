@@ -204,3 +204,12 @@ export class App {
     this.uploadPlan();
     this.updateUndoButtons();
   }
+
+  private commitStrokes(next: Stroke[]): void {
+    this.undoStack.push(this.snapshot());
+    if (this.undoStack.length > 200) this.undoStack.shift();
+    this.redoStack = [];
+    this.plan.strokes = next;
+    this.uploadPlan();
+    this.updateUndoButtons();
+  }

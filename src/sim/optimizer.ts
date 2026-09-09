@@ -129,3 +129,18 @@ export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> 
       for (let i = 0; i < w * h; i++) map.score[i] = canHost[i] ? hits[i] / (k + 1) : NaN;
       o.onProgress?.(k + 1, phones.length, map, phones);
     }
+
+    let bi = -1, bs = -1, bm = -Infinity;
+    for (let i = 0; i < w * h; i++) {
+      if (!canHost[i]) continue;
+      const s = hits[i] / phones.length, m = sum[i] / phones.length;
+      if (s > bs + 1e-6 || (Math.abs(s - bs) <= 1e-6 && m > bm)) { bs = s; bm = m; bi = i; }
+    }
+    if (bi < 0) throw new Error('No free floor to put a router on.');
+    const bx = ((bi % w) + 0.5) / w * plan.wM;
+    const by = plan.hM - (Math.floor(bi / w) + 0.5) / h * plan.hM;
+    return { best: { x: bx, y: by, score: bs, meanDbm: bm }, map, phones, spec };
+  } finally {
+    eng.dispose();
+  }
+}

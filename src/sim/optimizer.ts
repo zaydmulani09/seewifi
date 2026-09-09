@@ -98,3 +98,34 @@ export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> 
         canHost[j * w + i] = clearAt(xM, yM, 0.25) ? 1 : 0;
       }
     }
+
+    const period = spec.cpw / 0.7;
+    const stepsTotal = Math.ceil((Math.hypot(spec.nx, spec.ny) * 1.4) / 0.7 + 10 * period);
+    let chunk = 100;
+
+    for (let k = 0; k < phones.length; k++) {
+      if (o.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      eng.reset();
+      eng.setSource(phones[k][0], phones[k][1]);
+      let done = 0;
+      while (done < stepsTotal) {
+        const n = Math.min(chunk, stepsTotal - done);
+        const t0 = performance.now();
+        eng.step(n);
+        gl.finish();
+        const ms = performance.now() - t0;
+        done += n;
+        if (ms > 0) chunk = Math.max(20, Math.min(1500, Math.round((chunk * 9) / ms)));
+        await sleep(0);
+        if (o.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      }
+      const st = eng.readStats();
+      for (let i = 0; i < w * h; i++) {
+        if (!canHost[i]) continue;
+        const v = st.dbm[i];
+        if (v >= good) hits[i]++;
+        sum[i] += Math.max(-100, v);
+      }
+      for (let i = 0; i < w * h; i++) map.score[i] = canHost[i] ? hits[i] / (k + 1) : NaN;
+      o.onProgress?.(k + 1, phones.length, map, phones);
+    }

@@ -139,3 +139,32 @@ export class App {
     if (v === undefined) { v = calibrate(this.gl, dx, fGHz); this.p1mCache.set(key, v); }
     return v;
   }
+
+  private tiered = false;
+  private coarse = false;
+  gpuRate = 0;
+
+  private buildEngine(): void {
+    this.engine?.dispose();
+    if (!this.tiered) {
+      // size the grid to the GPU: ~8 steps/frame should fit in ~11 ms
+      this.tiered = true;
+      const coarse = this.coarse;
+      // two runs; the first pays for pipeline warm-up
+      const rate = Math.max(benchmark(this.gl), benchmark(this.gl)); // cell-updates / s
+      this.gpuRate = rate;
+      if (rate > 0) {
+        const budget = Math.round((rate * 0.016) / 12); // 6 steps × 2 passes in a 16 ms frame
+        this.maxCells = Math.max(coarse ? 300_000 : 600_000, Math.min(this.maxCells, budget));
+      }
+    }
+    this.spec = planGrid(this.plan.wM, this.plan.hM, this.fGHz, this.maxCells);
+    this.engine = new Engine(this.gl, this.spec);
+    this.engine.p1m = this.calibrationFor(this.spec.dx, this.fGHz);
+    this.uploadPlan();
+    this.engine.setSource(this.router[0], this.router[1]);
+    this.engine.computeNaive();
+    if (this.bgImage) this.engine.setBackground(this.bgImage, 0.4);
+    this.stats = null;
+    this.updateFacts();
+  }

@@ -50,3 +50,21 @@ export async function findBestSpot(o: OptimizeOptions): Promise<OptimizeResult> 
     eng.setMaterials(ras.ids, ras.inside);
     eng.p1m = o.calibrationFor(spec.dx, fGHz);
     eng.computeNaive();
+
+    const cellOf = (xM: number, yM: number) => {
+      const i = Math.min(spec.ix - 1, Math.max(0, Math.floor(xM / spec.dx)));
+      const j = Math.min(spec.iy - 1, Math.max(0, Math.floor((plan.hM - yM) / spec.dx)));
+      return j * spec.ix + i;
+    };
+    const clearAt = (xM: number, yM: number, clear: number) => {
+      const c = cellOf(xM, yM);
+      if (ras.ids[c] !== AIR_ID || !ras.inside[c]) return false;
+      // two rings of samples so a thin wall can't slip between them
+      for (const r of [clear * 0.5, clear]) {
+        for (let k = 0; k < 8; k++) {
+          const th = (k / 8) * Math.PI * 2;
+          if (ras.ids[cellOf(xM + r * Math.cos(th), yM + r * Math.sin(th))] !== AIR_ID) return false;
+        }
+      }
+      return true;
+    };

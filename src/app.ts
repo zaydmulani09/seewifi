@@ -801,3 +801,44 @@ export class App {
       this.dividerEl.addEventListener('pointermove', move);
       this.dividerEl.addEventListener('pointerup', up);
     });
+
+    // drawing
+    this.wireDrawing();
+
+    // keys
+    window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); this.redo(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      switch (k) {
+        case 'w': setTool('wall'); break;
+        case 'r': setTool('room'); break;
+        case 'd': setTool('draw'); break;
+        case 'e': setTool('erase'); break;
+        case 'p': setTool('probe'); break;
+        case ' ': e.preventDefault(); this.paused = !this.paused; toast(this.paused ? 'Paused — space to resume' : 'Running', 1200); break;
+        case 'm': this.setMode(((this.mode + 1) % 4) as RenderMode); break;
+        case 'f': this.setFrequency(FREQS[(FREQS.indexOf(this.fGHz) + 1) % FREQS.length]); break;
+        case 'o': void this.optimize(); break;
+        case 'n': this.ping(); break;
+        case 'l': this.showLabels = !this.showLabels; toast(this.showLabels ? 'Room readings on' : 'Room readings off', 1200); break;
+        case '[': this.speed = Math.max(0.25, this.speed / 2); toast(`Speed ${this.speed}×`, 1000); break;
+        case ']': this.speed = Math.min(4, this.speed * 2); toast(`Speed ${this.speed}×`, 1000); break;
+        case 's': void this.share(); break;
+        case 'x': void this.export(); break;
+        case '?': case 'h': case '/': $('help').hidden = !$('help').hidden; break;
+        case 'escape': $('help').hidden = true; $('tracePanel').hidden = true; menu.hidden = true; this.preview = null; break;
+        default: {
+          const n = Number(k);
+          if (n >= 1 && n <= 7) {
+            this.material = n;
+            mats.querySelectorAll<HTMLElement>('.chip').forEach((c) => c.classList.toggle('on', Number(c.dataset.mat) === n));
+            if (this.tool === 'erase' || this.tool === 'probe') setTool('wall');
+          }
+        }
+      }
+    });
+  }

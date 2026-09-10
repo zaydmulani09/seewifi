@@ -733,3 +733,23 @@ export class App {
       toast('Cleared. Draw your place — W for walls, R for rooms.');
     });
     this.updateUndoButtons();
+
+    // presets menu
+    const menu = $('presetsMenu');
+    let sectionHeader = false;
+    for (const p of PRESETS) {
+      if (p.plan.section && !sectionHeader) {
+        sectionHeader = true;
+        const h = document.createElement('div');
+        h.className = 'menu-head';
+        h.textContent = 'Multi-storey · side view';
+        menu.appendChild(h);
+      }
+      const b = document.createElement('button');
+      b.className = 'menu-item';
+      b.innerHTML = `<b>${p.name}</b><span>${p.blurb}</span>`;
+      b.addEventListener('click', () => { menu.hidden = true; this.loadPreset(p); });
+      menu.appendChild(b);
+    }
+    $('presetsBtn').addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target as Node)) menu.hidden = true; if (mats.classList.contains('open') && !mats.contains(e.target as Node)) mats.classList.remove('open'); });

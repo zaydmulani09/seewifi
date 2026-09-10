@@ -620,3 +620,17 @@ export class App {
       label.textContent = 'Best spot';
     }
   }
+
+  /** Send one pulse from the router and watch it bounce around the home. */
+  private ping(): void {
+    if (this.optimizing) return;
+    this.hideCoach();
+    this.engine.reset();
+    this.engine.firePulse();
+    const s = this.spec;
+    this.pulseUntil = Math.ceil((Math.hypot(s.nx, s.ny) * 1.7) / 0.7);
+    this.settleHist.length = 0;
+    this.paused = false;
+    $('ping').classList.add('busy');
+    toast('One pulse. Watch it find the doors.', 1800);
+  }

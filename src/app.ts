@@ -753,3 +753,22 @@ export class App {
     }
     $('presetsBtn').addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
     document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target as Node)) menu.hidden = true; if (mats.classList.contains('open') && !mats.contains(e.target as Node)) mats.classList.remove('open'); });
+
+    // upload
+    const file = $<HTMLInputElement>('file');
+    $('upload').addEventListener('click', () => file.click());
+    file.addEventListener('change', () => { const f = file.files?.[0]; if (f) void this.onUpload(f); file.value = ''; });
+    $('traceClose').addEventListener('click', () => { $('tracePanel').hidden = true; });
+    this.frame.addEventListener('dragover', (e) => { e.preventDefault(); });
+    this.frame.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f && f.type.startsWith('image/')) void this.onUpload(f); });
+
+    // optimize / share / export / help
+    $('optimize').addEventListener('click', () => void this.optimize());
+    $('ping').addEventListener('click', () => this.ping());
+    $('share').addEventListener('click', () => void this.share());
+    $('export').addEventListener('click', () => void this.export());
+    $('helpBtn').addEventListener('click', () => { $('help').hidden = false; });
+    $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
+    $('shareClose').addEventListener('click', () => { $('sharePanel').hidden = true; });
+    $('shareCopy').addEventListener('click', () => { const b = $<HTMLInputElement>('shareUrl'); b.select(); document.execCommand('copy'); toast('Link copied'); });
+    document.querySelectorAll<HTMLElement>('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.hidden = true; }));

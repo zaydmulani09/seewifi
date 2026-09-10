@@ -879,3 +879,57 @@ export class App {
       onMove(cur[0] + v[0], cur[1] + v[1]);
     });
   }
+
+  private wireDrawing(): void {
+    const ink = this.ink;
+    let start: [number, number] | null = null;
+    let pts: [number, number][] = [];
+    let active = false;
+    const matColor = (id: number) => (id === AIR_ID ? 'rgba(255,255,255,0.35)' : MATERIALS[id].color);
+    const widthPx = (wM: number) => (wM / this.plan.wM) * this.cssW;
+
+    ink.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (this.optimizing) return;
+      ink.setPointerCapture(e.pointerId);
+      const p = this.toM(e);
+      this.hideCoach();
+      if (this.tool === 'probe') { this.setProbe(p); active = true; return; }
+      active = true;
+      start = this.tool === 'wall' ? snapToEndpoints(this.plan, p[0], p[1], 0.2) : p;
+      pts = [start];
+      this.preview = (ctx) => this.drawPreview(ctx, start!, pts, matColor, widthPx);
+    });
+    ink.addEventListener('pointermove', (e) => {
+      if (!active || !start) { if (active && this.tool === 'probe') this.setProbe(this.toM(e)); return; }
+      const p = this.toM(e);
+      if (this.tool === 'draw' || this.tool === 'erase') pts.push(p);
+      else pts = [start, this.tool === 'wall' ? this.snapWall(start, p) : p];
+    });
+    const finish = (e: PointerEvent) => {
+      if (!active) return;
+      active = false;
+      this.preview = null;
+      if (this.tool === 'probe' || !start) { start = null; return; }
+      const p = this.toM(e);
+      const w = this.tool === 'erase' ? 0.35 : MATERIALS[this.material].thickness;
+      const m = this.tool === 'erase' ? AIR_ID : this.material;
+      let stroke: Stroke | null = null;
+      if (this.tool === 'wall') {
+        const end = this.snapWall(start, p);
+        if (Math.hypot(end[0] - start[0], end[1] - start[1]) > 0.05) stroke = { m, w, pts: [start, end] };
+      } else if (this.tool === 'room') {
+        if (Math.abs(p[0] - start[0]) > 0.2 && Math.abs(p[1] - start[1]) > 0.2) {
+          stroke = { m, w, pts: [[start[0], start[1]], [p[0], start[1]], [p[0], p[1]], [start[0], p[1]], [start[0], start[1]]] };
+        }
+      } else {
+        pts.push(p);
+        const sp = simplify(pts, 0.02);
+        if (sp.length >= 1) stroke = { m, w, pts: sp };
+      }
+      start = null;
+      if (stroke) this.commitStrokes([...this.plan.strokes, stroke]);
+    };
+    ink.addEventListener('pointerup', finish);
+    ink.addEventListener('pointercancel', () => { active = false; start = null; this.preview = null; });
+  }

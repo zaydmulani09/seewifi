@@ -495,3 +495,31 @@ export class App {
     const span = Math.max(...this.settleHist) - Math.min(...this.settleHist);
     this.settled = this.settleHist.length >= 4 && span < 0.6 && !this.paused;
     $('hud').classList.toggle('settling', !this.settled);
+
+    const e = this.engine;
+    const simNs = e.simTime * 1e9;
+    const cellsPerSec = (e.cells * this.stepsPerFrame * 2 * 1000) / Math.max(1, this.frameEma);
+    const slow = (this.frameEma / 1000) / Math.max(1e-30, this.stepsPerFrame * e.spec.dt);
+    const tech = this.paused
+      ? `paused · ${fmtInt(e.cells)} cells · λ/${e.spec.cpw.toFixed(1)} grid`
+      : e.pulsing
+      ? `single pulse · ${fmtInt(e.cells)} cells · t = ${simNs.toFixed(1)} ns · light travels ${(simNs * 0.2998).toFixed(1)} m in that time`
+      : `${fmtInt(e.cells)} cells · ${Math.max(1, Math.round(this.stepsPerFrame * this.speed))} steps/frame${this.speed !== 1 ? ` (${this.speed}×)` : ''} · ${(cellsPerSec / 1e9).toFixed(2)} Gcell/s · t = ${simNs.toFixed(1)} ns · ${fmtSig(slow)}× slower than reality`;
+    $('techLine').textContent = tech;
+    void dt;
+
+    if (this.probe) {
+      const sx = st.w / this.plan.wM, sy = st.h / this.plan.hM;
+      const i = Math.min(st.w - 1, Math.max(0, Math.floor(this.probe[0] * sx)));
+      const j = Math.min(st.h - 1, Math.max(0, Math.floor((this.plan.hM - this.probe[1]) * sy)));
+      const idx = j * st.w + i;
+      const v = Math.max(-100, st.dbm[idx]), nv = Math.max(-100, st.naive[idx]);
+      const q = quality(v);
+      const bars = [1, 2, 3, 4].map((b) => `<i class="${b <= q.bars ? 'on' : ''}"></i>`).join('');
+      const inWall = st.mat[idx] !== AIR_ID;
+      this.probeTip.innerHTML = inWall
+        ? `<b>inside a wall</b>`
+        : `<span class="bars">${bars}</span><b>${v.toFixed(0)} dBm</b> · ${q.label}<br><span class="naive">distance model says <s>${nv.toFixed(0)} dBm</s></span>`;
+      this.placeMarkers();
+    }
+  }

@@ -407,3 +407,28 @@ export class App {
       }
     }
   }
+
+  /** Paint the placement score map into an offscreen canvas (called on optimizer progress). */
+  private paintScoreMap(map: ScoreMap): void {
+    if (!this.optCanvas) { this.optCanvas = document.createElement('canvas'); }
+    const c = this.optCanvas;
+    c.width = map.w; c.height = map.h;
+    const img = new ImageData(map.w, map.h);
+    for (let j = 0; j < map.h; j++) {
+      for (let i = 0; i < map.w; i++) {
+        const s = map.score[(map.h - 1 - j) * map.w + i]; // solver rows are bottom-up
+        const o = (j * map.w + i) * 4;
+        if (Number.isNaN(s)) { img.data[o + 3] = 0; continue; }
+        // violet (0) → red → orange → yellow → green (1)
+        const stops: [number, number, number][] = [[109, 40, 217], [239, 68, 68], [251, 146, 60], [253, 224, 71], [74, 222, 128]];
+        const t = Math.max(0, Math.min(0.9999, s)) * 4;
+        const k = Math.floor(t), f = t - k;
+        const A = stops[k], B = stops[k + 1];
+        img.data[o] = A[0] + (B[0] - A[0]) * f;
+        img.data[o + 1] = A[1] + (B[1] - A[1]) * f;
+        img.data[o + 2] = A[2] + (B[2] - A[2]) * f;
+        img.data[o + 3] = 255;
+      }
+    }
+    c.getContext('2d')!.putImageData(img, 0, 0);
+  }

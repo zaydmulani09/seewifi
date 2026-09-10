@@ -359,3 +359,51 @@ export class App {
     }
     requestAnimationFrame((t) => this.loop(t));
   }
+
+  private drawInk(): void {
+    const ctx = this.inkCtx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.cssW, this.cssH);
+    if (this.preview) this.preview(ctx);
+    if (this.showLabels && this.mode !== 0 && !this.optMap && !this.engine.pulsing) {
+      const sx = this.cssW / this.plan.wM, sy = this.cssH / this.plan.hM;
+      ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const r of this.roomLabels) {
+        const q = quality(r.dbm);
+        const text = q.bars === 0 ? 'dead' : `${r.dbm.toFixed(0)} dBm`;
+        const w = ctx.measureText(text).width + 14;
+        const x = r.x * sx, y = r.y * sy;
+        ctx.fillStyle = 'rgba(7,8,12,0.78)';
+        ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 6); ctx.fill();
+        ctx.fillStyle = q.bars >= 3 ? '#4ade80' : q.bars === 2 ? '#fde047' : q.bars === 1 ? '#fb923c' : '#ef4444';
+        ctx.fillText(text, x, y + 0.5);
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+    if (this.optMap) {
+      const sx = this.cssW / this.plan.wM, sy = this.cssH / this.plan.hM;
+      let alpha = 1;
+      if (!this.optimizing) {
+        if (performance.now() > this.optHoldUntil) this.optFade = Math.max(0, this.optFade - 0.02);
+        alpha = this.optFade;
+        if (alpha <= 0) { this.optMap = null; this.optCanvas = null; return; }
+      }
+      if (this.optCanvas) {
+        ctx.globalAlpha = 0.72 * alpha;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(this.optCanvas, 0, 0, this.cssW, this.cssH);
+        ctx.globalAlpha = 1;
+      }
+      // phone positions being tested
+      for (let i = 0; i < this.optPhones.length; i++) {
+        const [x, y] = this.optPhones[i];
+        ctx.beginPath();
+        ctx.arc(x * sx, y * sy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${0.9 * alpha})`;
+        ctx.fill();
+      }
+    }
+  }

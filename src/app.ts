@@ -227,3 +227,25 @@ export class App {
     this.undoStack.push(this.snapshot());
     this.restore(next);
   }
+
+  private updateUndoButtons(): void {
+    $<HTMLButtonElement>('undo').disabled = this.undoStack.length === 0;
+    $<HTMLButtonElement>('redo').disabled = this.redoStack.length === 0;
+  }
+
+  private loadPreset(p: Preset): void {
+    this.undoStack = [];
+    this.redoStack = [];
+    const dimsChanged = p.plan.wM !== this.plan.wM || p.plan.hM !== this.plan.hM;
+    this.plan = { wM: p.plan.wM, hM: p.plan.hM, trace: null, section: !!p.plan.section, strokes: p.plan.strokes.map((s) => ({ ...s, pts: s.pts.map((q) => [q[0], q[1]] as [number, number]) })) };
+    this.router = [...p.router] as [number, number];
+    this.probe = p.probe ? ([...p.probe] as [number, number]) : null;
+    this.bgImage = null;
+    this.traceSrc = null;
+    if (dimsChanged) { this.buildEngine(); this.layout(); }
+    else { this.engine.setBackground(null, 0); this.uploadPlan(); this.engine.reset(); }
+    this.setRouter(this.router[0], this.router[1]);
+    this.placeMarkers();
+    this.updateUndoButtons();
+    toast(`${p.name} — ${p.blurb}`, 3200);
+  }

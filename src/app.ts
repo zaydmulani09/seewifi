@@ -523,3 +523,22 @@ export class App {
       this.placeMarkers();
     }
   }
+
+  private updateFacts(): void {
+    const s = this.spec;
+    const lambda = 299792458 / (this.fGHz * 1e9);
+    const facts = [
+      [`${fmtInt(s.nx * s.ny)}`, 'grid cells'],
+      [`${(s.dx * 100).toFixed(2)} cm`, `cell size (λ / ${s.cpw.toFixed(1)})`],
+      [`${(s.dt * 1e12).toFixed(1)} ps`, 'per time step'],
+      [`${(lambda * 100).toFixed(1)} cm`, `wavelength at ${this.fGHz} GHz`],
+      ['2 passes', 'per step: H then E'],
+      [`${TX_1M_DBM} dBm`, 'calibrated at 1 m'],
+    ];
+    $('facts').innerHTML = facts.map(([b, l]) => `<li><b>${b}</b><span>${l}</span></li>`).join('');
+    const rows = MATERIALS.filter((m) => m.id !== AIR_ID).map((m) => {
+      const att = bulkAttenuationDbPerM(m, this.fGHz);
+      return `<tr><td><i class="sw" style="background:${m.color}"></i>${m.name}</td><td>${m.epsR}</td><td>${m.pec ? '∞' : (m.sigC * Math.pow(this.fGHz, m.sigD)).toFixed(3)}</td><td>${Number.isFinite(att) ? att.toFixed(0) : '∞'}</td><td>${m.naiveLossDb}</td></tr>`;
+    });
+    $('matTable').innerHTML = `<tr><th>material</th><th>ε<sub>r</sub></th><th>σ (S/m)</th><th>dB/m @ ${this.fGHz} GHz</th><th>planner dB/wall</th></tr>${rows.join('')}`;
+  }

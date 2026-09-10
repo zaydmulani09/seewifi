@@ -249,3 +249,12 @@ export class App {
     this.updateUndoButtons();
     toast(`${p.name} — ${p.blurb}`, 3200);
   }
+
+  private setFrequency(f: number): void {
+    if (f === this.fGHz) return;
+    this.fGHz = f;
+    document.querySelectorAll<HTMLButtonElement>('[data-freq]').forEach((b) => { const on = Number(b.dataset.freq) === f; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    this.buildEngine();
+    this.scheduleHash();
+    toast(f === 2.4 ? '2.4 GHz — long waves: bends around corners, soaks through walls' : f === 5 ? '5 GHz — what your phone actually uses: faster, dies at the second wall' : '6 GHz — WiFi 6E/7: even shorter waves, even less patience for concrete', 2600);
+  }

@@ -550,3 +550,11 @@ export class App {
     window.clearTimeout(this.hashTimer);
     this.hashTimer = window.setTimeout(() => void this.persist(), 500);
   }
+
+  private async encode(): Promise<string> {
+    return encodeState({ plan: this.plan, fGHz: this.fGHz, router: this.router, probe: this.probe, mode: this.mode });
+  }
+
+  private async persist(): Promise<void> {
+    try { localStorage.setItem(STORAGE_KEY, `#p=${await this.encode()}`); } catch { /* private mode, quota — fine */ }
+  }

@@ -326,3 +326,21 @@ export class App {
     const y = ((ev.clientY - r.top) / r.height) * this.plan.hM;
     return [Math.min(this.plan.wM, Math.max(0, x)), Math.min(this.plan.hM, Math.max(0, y))];
   }
+
+  // ---------- main loop ----------
+
+  private loop(now: number): void {
+    const dt = this.lastFrame ? now - this.lastFrame : 16.7;
+    this.lastFrame = now;
+    this.frameCount++;
+    if (this.frameCount < 40) this.refresh = Math.min(this.refresh, Math.max(4, dt));
+    this.frameEma = this.frameEma * 0.9 + dt * 0.1;
+
+    if (!this.paused && !this.optimizing) this.engine.step(Math.max(1, Math.round(this.stepsPerFrame * this.speed)));
+    if (this.pulseUntil >= 0 && this.engine.steps >= this.pulseUntil) {
+      this.pulseUntil = -1;
+      this.engine.resumeCarrier();
+      $('ping').classList.remove('busy');
+    }
+    this.engine.render(this.glCanvas.width, this.glCanvas.height, this.mode, this.split, 24, now / 1000);
+    this.drawInk();

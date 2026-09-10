@@ -787,3 +787,17 @@ export class App {
     });
     this.dragMarker(this.probeEl, (x, y) => this.setProbe([x, y]));
     this.probeEl.addEventListener('dblclick', () => this.setProbe(null));
+
+    // divider
+    this.dividerEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      this.dividerEl.setPointerCapture(e.pointerId);
+      const move = (ev: PointerEvent) => {
+        const r = this.frame.getBoundingClientRect();
+        this.split = Math.min(0.98, Math.max(0.02, (ev.clientX - r.left) / r.width));
+        this.placeMarkers();
+      };
+      const up = () => { this.dividerEl.removeEventListener('pointermove', move); this.dividerEl.removeEventListener('pointerup', up); };
+      this.dividerEl.addEventListener('pointermove', move);
+      this.dividerEl.addEventListener('pointerup', up);
+    });

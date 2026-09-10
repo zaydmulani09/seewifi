@@ -470,3 +470,28 @@ export class App {
     // keep labels away from the router marker
     return out.filter((r) => Math.hypot(r.x - this.router[0], r.y - this.router[1]) > 0.6).slice(0, 24);
   }
+
+  // ---------- HUD ----------
+
+  private updateHUD(dt: number): void {
+    const st = this.stats;
+    if (!st) return;
+    let inside = 0, good = 0, dead = 0, naiveGood = 0;
+    for (let i = 0; i < st.dbm.length; i++) {
+      if (!st.inside[i]) continue;
+      inside++;
+      if (st.dbm[i] >= GOOD_DBM) good++;
+      if (st.dbm[i] < DEAD_DBM) dead++;
+      if (st.naive[i] >= GOOD_DBM) naiveGood++;
+    }
+    const goodPct = inside ? (good / inside) * 100 : 0;
+    const deadPct = inside ? (dead / inside) * 100 : 0;
+    this.lastCoverage = { good: goodPct, dead: deadPct, naiveGood: inside ? (naiveGood / inside) * 100 : 0 };
+    $('covPct').textContent = `${Math.round(goodPct)}`;
+    $('deadPct').textContent = `${Math.round(deadPct)}`;
+    // settled when coverage stops moving between reads
+    this.settleHist.push(goodPct + deadPct * 0.5);
+    if (this.settleHist.length > 4) this.settleHist.shift();
+    const span = Math.max(...this.settleHist) - Math.min(...this.settleHist);
+    this.settled = this.settleHist.length >= 4 && span < 0.6 && !this.paused;
+    $('hud').classList.toggle('settling', !this.settled);

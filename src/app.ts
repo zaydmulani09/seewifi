@@ -319,3 +319,10 @@ export class App {
     lbl.querySelector<HTMLElement>('.lbl-phys')!.style.display = this.split > 0.22 ? '' : 'none';
     lbl.querySelector<HTMLElement>('.lbl-naive')!.style.display = this.split < 0.7 ? '' : 'none';
   }
+
+  private toM(ev: PointerEvent): [number, number] {
+    const r = this.frame.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) / r.width) * this.plan.wM;
+    const y = ((ev.clientY - r.top) / r.height) * this.plan.hM;
+    return [Math.min(this.plan.wM, Math.max(0, x)), Math.min(this.plan.hM, Math.max(0, y))];
+  }

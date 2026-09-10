@@ -675,3 +675,37 @@ export class App {
       toast('Walls traced. Drag the router, draw over anything it missed.', 3200);
     };
   }
+
+  // ---------- UI wiring ----------
+
+  private wireUI(): void {
+    // tools
+    const toolBtns = document.querySelectorAll<HTMLButtonElement>('[data-tool]');
+    const setTool = (t: Tool) => {
+      this.tool = t;
+      toolBtns.forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      this.ink.className = `tool-${t}`;
+    };
+    toolBtns.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool as Tool)));
+
+    // materials
+    const mats = $('mats');
+    for (const m of MATERIALS) {
+      if (m.id === AIR_ID) continue;
+      const b = document.createElement('button');
+      b.className = `chip${m.id === this.material ? ' on' : ''}`;
+      b.dataset.mat = String(m.id);
+      b.title = `${m.name} — ${m.hint} (${m.id})`;
+      b.setAttribute('role', 'radio');
+      b.innerHTML = `<i class="swatch" style="background:${m.color}"></i><span>${m.name}</span>`;
+      b.addEventListener('click', (e) => {
+        // on phones the picker collapses to the active chip; tapping it opens the full row
+        const compact = window.innerWidth <= 720;
+        if (compact && b.classList.contains('on') && !mats.classList.contains('open')) { e.stopPropagation(); mats.classList.add('open'); return; }
+        mats.classList.remove('open');
+        this.material = m.id;
+        mats.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b));
+        if (this.tool === 'erase' || this.tool === 'probe') setTool('wall');
+      });
+      mats.appendChild(b);
+    }

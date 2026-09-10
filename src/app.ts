@@ -344,3 +344,18 @@ export class App {
     }
     this.engine.render(this.glCanvas.width, this.glCanvas.height, this.mode, this.split, 24, now / 1000);
     this.drawInk();
+
+    // adapt steps/frame to the GPU: back off on dropped frames, creep up when smooth
+    if (this.frameCount > 40 && !this.paused) {
+      if (this.frameEma > this.refresh * 1.4) { this.stepsPerFrame = Math.max(2, this.stepsPerFrame - 1); this.goodFrames = 0; this.frameEma = this.refresh; }
+      else if (this.frameEma < this.refresh * 1.12 && ++this.goodFrames > 50) { this.stepsPerFrame = Math.min(this.maxSteps, this.stepsPerFrame + 1); this.goodFrames = 0; }
+    }
+
+    if (now - this.lastStatsAt > 220) {
+      this.lastStatsAt = now;
+      this.stats = this.engine.readStats();
+      this.updateHUD(dt);
+      this.roomLabels = this.settled || this.engine.steps > 600 ? this.computeRooms(this.stats) : [];
+    }
+    requestAnimationFrame((t) => this.loop(t));
+  }

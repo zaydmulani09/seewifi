@@ -709,3 +709,27 @@ export class App {
       });
       mats.appendChild(b);
     }
+
+    // modes / freq
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => this.setMode(Number(b.dataset.mode) as RenderMode)));
+    document.querySelectorAll<HTMLButtonElement>('[data-freq]').forEach((b) => b.addEventListener('click', () => this.setFrequency(Number(b.dataset.freq))));
+    this.setMode(this.mode);
+    document.querySelectorAll<HTMLButtonElement>('[data-freq]').forEach((b) => { const on = Number(b.dataset.freq) === this.fGHz; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+
+    // undo / redo / clear
+    $('undo').addEventListener('click', () => this.undo());
+    $('redo').addEventListener('click', () => this.redo());
+    $('clear').addEventListener('click', () => {
+      if (this.plan.strokes.length === 0 && !this.plan.trace) return;
+      this.undoStack.push(this.snapshot());
+      this.redoStack = [];
+      this.plan.strokes = [];
+      this.plan.trace = null;
+      this.plan.section = false;
+      this.bgImage = null;
+      this.engine.setBackground(null, 0);
+      this.uploadPlan();
+      this.updateUndoButtons();
+      toast('Cleared. Draw your place — W for walls, R for rooms.');
+    });
+    this.updateUndoButtons();

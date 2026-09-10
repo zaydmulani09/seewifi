@@ -269,3 +269,29 @@ export class App {
     this.placeMarkers();
     this.scheduleHash();
   }
+
+  // ---------- layout ----------
+
+  layout(): void {
+    const stage = $('stage');
+    const pad = window.innerWidth < 720 ? 8 : 24;
+    const availW = stage.clientWidth - pad * 2;
+    const availH = stage.clientHeight - 16;
+    const ar = this.plan.wM / this.plan.hM;
+    let w = availW, h = w / ar;
+    if (h > availH) { h = availH; w = h * ar; }
+    this.cssW = Math.max(200, Math.floor(w));
+    this.cssH = Math.max(120, Math.floor(h));
+    this.frame.style.width = `${this.cssW}px`;
+    this.frame.style.height = `${this.cssH}px`;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.glCanvas.width = Math.round(this.cssW * this.dpr);
+    this.glCanvas.height = Math.round(this.cssH * this.dpr);
+    this.ink.width = this.glCanvas.width;
+    this.ink.height = this.glCanvas.height;
+    this.placeMarkers();
+    // scale bar: 1 m
+    const px = this.cssW / this.plan.wM;
+    const bar = document.querySelector<HTMLElement>('.scale-bar');
+    if (bar) bar.style.width = `${px}px`;
+  }

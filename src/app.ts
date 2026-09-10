@@ -558,3 +558,9 @@ export class App {
   private async persist(): Promise<void> {
     try { localStorage.setItem(STORAGE_KEY, `#p=${await this.encode()}`); } catch { /* private mode, quota — fine */ }
   }
+
+  private async writeHash(): Promise<string> {
+    const enc = await this.encode();
+    history.replaceState(null, '', `#p=${enc}`);
+    return `${location.origin}${location.pathname}#p=${enc}`;
+  }

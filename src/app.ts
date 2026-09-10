@@ -933,3 +933,14 @@ export class App {
     ink.addEventListener('pointerup', finish);
     ink.addEventListener('pointercancel', () => { active = false; start = null; this.preview = null; });
   }
+
+  private snapWall(a: [number, number], b: [number, number]): [number, number] {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const ang = Math.abs(Math.atan2(dy, dx));
+    const tol = (7 * Math.PI) / 180;
+    let out: [number, number] = b;
+    if (ang < tol || Math.abs(ang - Math.PI) < tol) out = [b[0], a[1]];
+    else if (Math.abs(ang - Math.PI / 2) < tol) out = [a[0], b[1]];
+    const s = snapToEndpoints(this.plan, out[0], out[1], 0.2);
+    return s;
+  }

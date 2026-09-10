@@ -542,3 +542,11 @@ export class App {
     });
     $('matTable').innerHTML = `<tr><th>material</th><th>ε<sub>r</sub></th><th>σ (S/m)</th><th>dB/m @ ${this.fGHz} GHz</th><th>planner dB/wall</th></tr>${rows.join('')}`;
   }
+
+  // ---------- URL state ----------
+
+  /** Persist the working state locally (debounced); the URL only changes on Share. */
+  private scheduleHash(): void {
+    window.clearTimeout(this.hashTimer);
+    this.hashTimer = window.setTimeout(() => void this.persist(), 500);
+  }

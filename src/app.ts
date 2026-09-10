@@ -432,3 +432,41 @@ export class App {
     }
     c.getContext('2d')!.putImageData(img, 0, 0);
   }
+
+  private preview: ((ctx: CanvasRenderingContext2D) => void) | null = null;
+
+  /** Connected floor regions (rooms, or suites of rooms joined by open doorways) with their mean level. */
+  private computeRooms(st: StatsFrame): { x: number; y: number; dbm: number; naive: number; areaM2: number }[] {
+    const { w, h } = st;
+    const seen = new Uint8Array(w * h);
+    const stack = new Int32Array(w * h);
+    const cellM2 = (this.plan.wM / w) * (this.plan.hM / h);
+    const out: { x: number; y: number; dbm: number; naive: number; areaM2: number }[] = [];
+    for (let s0 = 0; s0 < w * h; s0++) {
+      if (seen[s0] || !st.inside[s0] || st.mat[s0] !== AIR_ID) continue;
+      let sp = 0, n = 0, sx = 0, sy = 0, sumP = 0, sumN = 0;
+      seen[s0] = 1; stack[sp++] = s0;
+      while (sp > 0) {
+        const p = stack[--sp];
+        n++;
+        const x = p % w, y = (p / w) | 0;
+        sx += x; sy += y;
+        sumP += Math.pow(10, Math.max(-100, st.dbm[p]) / 10);
+        sumN += Math.pow(10, Math.max(-100, st.naive[p]) / 10);
+        const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
+        for (const q of nb) if (q >= 0 && !seen[q] && st.inside[q] && st.mat[q] === AIR_ID) { seen[q] = 1; stack[sp++] = q; }
+      }
+      const areaM2 = n * cellM2;
+      if (areaM2 < 2.5) continue;
+      // mean of power, in dBm — what a survey would report for the room
+      out.push({
+        x: ((sx / n + 0.5) / w) * this.plan.wM,
+        y: this.plan.hM - ((sy / n + 0.5) / h) * this.plan.hM,
+        dbm: 10 * Math.log10(sumP / n),
+        naive: 10 * Math.log10(sumN / n),
+        areaM2,
+      });
+    }
+    // keep labels away from the router marker
+    return out.filter((r) => Math.hypot(r.x - this.router[0], r.y - this.router[1]) > 0.6).slice(0, 24);
+  }

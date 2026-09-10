@@ -842,3 +842,10 @@ export class App {
       }
     });
   }
+
+  private hideCoach(): void {
+    if (!this.coachShown) return;
+    this.coachShown = false;
+    this.coach.hidden = true;
+    setTimeout(() => toast('Now try Best spot: it simulates from every phone position in your home and moves the router', 4200), 1500);
+  }

@@ -220,3 +220,10 @@ export class App {
     this.redoStack.push(this.snapshot());
     this.restore(prev);
   }
+
+  private redo(): void {
+    const next = this.redoStack.pop();
+    if (!next) return;
+    this.undoStack.push(this.snapshot());
+    this.restore(next);
+  }

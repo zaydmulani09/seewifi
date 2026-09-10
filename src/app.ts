@@ -849,3 +849,33 @@ export class App {
     this.coach.hidden = true;
     setTimeout(() => toast('Now try Best spot: it simulates from every phone position in your home and moves the router', 4200), 1500);
   }
+
+  private dragMarker(el: HTMLElement, onMove: (x: number, y: number) => void, onDrop?: (x: number, y: number) => void): void {
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      this.frame.classList.add('dragging');
+      const move = (ev: PointerEvent) => { const [x, y] = this.toM(ev); onMove(x, y); };
+      const up = (ev: PointerEvent) => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        this.frame.classList.remove('dragging');
+        const [x, y] = this.toM(ev); onMove(x, y);
+        onDrop?.(x, y);
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 0.5 : 0.1;
+      const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const v = d[e.key];
+      if (!v) return;
+      e.preventDefault();
+      const cur = el === this.routerEl ? this.router : this.probe ?? [0, 0];
+      onMove(cur[0] + v[0], cur[1] + v[1]);
+    });
+  }

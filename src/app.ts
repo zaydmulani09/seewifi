@@ -772,3 +772,18 @@ export class App {
     $('shareClose').addEventListener('click', () => { $('sharePanel').hidden = true; });
     $('shareCopy').addEventListener('click', () => { const b = $<HTMLInputElement>('shareUrl'); b.select(); document.execCommand('copy'); toast('Link copied'); });
     document.querySelectorAll<HTMLElement>('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.hidden = true; }));
+
+    // markers
+    this.dragMarker(this.routerEl, (x, y) => { this.hideCoach(); this.setRouter(x, y); }, (x, y) => {
+      // a router inside a wall radiates nothing useful — step it out to the nearest floor
+      const s = this.spec;
+      const i = Math.min(s.ix - 1, Math.max(0, Math.floor(x / s.dx)));
+      const j = Math.min(s.iy - 1, Math.max(0, Math.floor((this.plan.hM - y) / s.dx)));
+      if (this.raster.ids[j * s.ix + i] !== AIR_ID) {
+        const free = this.nearestFreeSpot(x, y);
+        this.setRouter(free[0], free[1]);
+        toast('Routers do not work inside walls. Moved it to the nearest floor.', 2200);
+      }
+    });
+    this.dragMarker(this.probeEl, (x, y) => this.setProbe([x, y]));
+    this.probeEl.addEventListener('dblclick', () => this.setProbe(null));

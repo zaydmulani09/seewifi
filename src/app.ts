@@ -564,3 +564,59 @@ export class App {
     history.replaceState(null, '', `#p=${enc}`);
     return `${location.origin}${location.pathname}#p=${enc}`;
   }
+
+  // ---------- optimizer ----------
+
+  private async optimize(): Promise<void> {
+    if (this.optimizing) { this.optimizing.abort(); return; }
+    const btn = $<HTMLButtonElement>('optimize');
+    const ctrl = new AbortController();
+    this.optimizing = ctrl;
+    btn.classList.add('busy');
+    const label = btn.querySelector('span')!;
+    const before = this.lastCoverage.good;
+    const start: [number, number] = [...this.router] as [number, number];
+    this.hideCoach();
+    toast('Simulating from every phone position in your home — the map shows where a router would serve them all', 3500);
+    try {
+      const res = await findBestSpot({
+        gl: this.gl, plan: this.plan, fGHz: this.fGHz,
+        calibrationFor: (dx, f) => this.calibrationFor(dx, f),
+        goodDbm: GOOD_DBM,
+        maxCells: Math.min(this.maxCells, this.maxCells > 600_000 ? 480_000 : 260_000),
+        signal: ctrl.signal,
+        onProgress: (done, total, map, phones) => {
+          this.optMap = map;
+          this.optPhones = phones;
+          this.paintScoreMap(map);
+          label.textContent = `Phone ${done}/${total}`;
+        },
+      });
+      this.optFade = 1;
+      this.optHoldUntil = performance.now() + 5000;
+      const target: [number, number] = [res.best.x, res.best.y];
+      const t0 = performance.now();
+      const dur = 800;
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          const t = Math.min(1, (performance.now() - t0) / dur);
+          const e = 1 - Math.pow(1 - t, 3);
+          this.setRouter(start[0] + (target[0] - start[0]) * e, start[1] + (target[1] - start[1]) * e, true);
+          if (t < 1) requestAnimationFrame(tick); else resolve();
+        };
+        tick();
+      });
+      this.setRouter(target[0], target[1]);
+      const est = Math.round(res.best.score * 100);
+      toast(Number.isFinite(before)
+        ? `Best spot: serves ${est}% of phone positions (you had ${Math.round(before)}% coverage). Watch it fill in.`
+        : `Best spot: serves ${est}% of phone positions. Watch it fill in.`, 4500);
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast((e as Error).message ?? 'Search failed');
+      else toast('Search cancelled', 1200);
+    } finally {
+      this.optimizing = null;
+      btn.classList.remove('busy');
+      label.textContent = 'Best spot';
+    }
+  }

@@ -971,3 +971,25 @@ export class App {
       ctx.fillText(`${len.toFixed(2)} m`, ((start[0] + p[0]) / 2) * sx + 8, ((start[1] + p[1]) / 2) * sy - 8);
     }
   }
+
+  // ---------- share / export ----------
+
+  private async share(): Promise<void> {
+    const url = await this.writeHash();
+    const cov = this.lastCoverage;
+    const text = Number.isFinite(cov.good)
+      ? `My WiFi, simulated: ${Math.round(cov.good)}% good coverage, ${Math.round(cov.dead)}% dead zones at ${this.fGHz} GHz. Draw yours:`
+      : 'Draw your home, drop a router, watch the actual WiFi waves:';
+    if (this.coarse && typeof navigator.share === 'function') {
+      try { await navigator.share({ title: 'seewifi', text, url }); return; } catch { /* dismissed → fall through to copy */ }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(`Link copied — ${url.length.toLocaleString()} characters of URL is your entire floor plan`);
+    } catch {
+      const box = $<HTMLInputElement>('shareUrl');
+      box.value = url;
+      $('sharePanel').hidden = false;
+      box.focus(); box.select();
+    }
+  }

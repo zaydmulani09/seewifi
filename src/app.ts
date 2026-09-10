@@ -634,3 +634,44 @@ export class App {
     $('ping').classList.add('busy');
     toast('One pulse. Watch it find the doors.', 1800);
   }
+
+  // ---------- trace ----------
+
+  private async onUpload(file: File): Promise<void> {
+    try {
+      const img = await loadImage(file);
+      this.traceSrc = prepareTrace(img);
+    } catch (e) { toast((e as Error).message); return; }
+    const panel = $('tracePanel');
+    const prev = $<HTMLCanvasElement>('tracePreview');
+    const th = $<HTMLInputElement>('traceThreshold');
+    const wIn = $<HTMLInputElement>('traceWidth');
+    const sel = $<HTMLSelectElement>('traceMaterial');
+    if (!sel.options.length) {
+      for (const m of MATERIALS) if (m.id !== AIR_ID) sel.add(new Option(m.name, String(m.id), m.id === 1, m.id === 1));
+    }
+    const src = this.traceSrc;
+    prev.width = 480; prev.height = Math.round((480 * src.h) / src.w);
+    let bits = traceBits(src, Number(th.value));
+    const redraw = () => { bits = traceBits(src, Number(th.value)); drawBits(prev.getContext('2d')!, src, bits); };
+    th.oninput = redraw;
+    redraw();
+    panel.hidden = false;
+    $('traceApply').onclick = () => {
+      const wM = Math.min(60, Math.max(2, Number(wIn.value) || 12));
+      const hM = (wM * src.h) / src.w;
+      this.undoStack = [];
+      this.redoStack = [];
+      this.plan = { wM, hM, strokes: [], trace: { w: src.w, h: src.h, bits, m: Number(sel.value) } };
+      this.bgImage = src.canvas;
+      this.router = [wM / 2, hM / 2];
+      this.probe = null;
+      this.buildEngine();
+      this.layout();
+      const free = this.nearestFreeSpot(wM / 2, hM / 2);
+      this.setRouter(free[0], free[1]);
+      this.updateUndoButtons();
+      panel.hidden = true;
+      toast('Walls traced. Drag the router, draw over anything it missed.', 3200);
+    };
+  }

@@ -944,3 +944,30 @@ export class App {
     const s = snapToEndpoints(this.plan, out[0], out[1], 0.2);
     return s;
   }
+
+  private drawPreview(ctx: CanvasRenderingContext2D, start: [number, number], pts: [number, number][], matColor: (id: number) => string, widthPx: (w: number) => number): void {
+    const sx = this.cssW / this.plan.wM, sy = this.cssH / this.plan.hM;
+    const m = this.tool === 'erase' ? AIR_ID : this.material;
+    const w = this.tool === 'erase' ? 0.35 : MATERIALS[m].thickness;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = matColor(m);
+    ctx.lineWidth = Math.max(2, widthPx(w));
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    if (this.tool === 'room' && pts.length > 1) {
+      const p = pts[pts.length - 1];
+      ctx.rect(Math.min(start[0], p[0]) * sx, Math.min(start[1], p[1]) * sy, Math.abs(p[0] - start[0]) * sx, Math.abs(p[1] - start[1]) * sy);
+    } else {
+      ctx.moveTo(pts[0][0] * sx, pts[0][1] * sy);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * sx, pts[i][1] * sy);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (this.tool === 'wall' && pts.length > 1) {
+      const p = pts[1];
+      const len = Math.hypot(p[0] - start[0], p[1] - start[1]);
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`${len.toFixed(2)} m`, ((start[0] + p[0]) / 2) * sx + 8, ((start[1] + p[1]) / 2) * sy - 8);
+    }
+  }

@@ -213,3 +213,10 @@ export class App {
     this.uploadPlan();
     this.updateUndoButtons();
   }
+
+  private undo(): void {
+    const prev = this.undoStack.pop();
+    if (!prev) return;
+    this.redoStack.push(this.snapshot());
+    this.restore(prev);
+  }

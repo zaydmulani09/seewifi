@@ -295,3 +295,27 @@ export class App {
     const bar = document.querySelector<HTMLElement>('.scale-bar');
     if (bar) bar.style.width = `${px}px`;
   }
+
+  private placeMarkers(): void {
+    const sx = this.cssW / this.plan.wM, sy = this.cssH / this.plan.hM;
+    $('viewBadge').hidden = !this.plan.section;
+    this.routerEl.style.transform = `translate(${this.router[0] * sx}px, ${this.router[1] * sy}px) translate(-50%, -50%)`;
+    if (this.probe) {
+      this.probeEl.hidden = false;
+      this.probeEl.style.transform = `translate(${this.probe[0] * sx}px, ${this.probe[1] * sy}px) translate(-50%, -50%)`;
+      // keep the readout inside the frame
+      const tip = this.probeTip;
+      tip.classList.toggle('below', this.probe[1] * sy < 64);
+      tip.style.transform = 'translateX(-50%)';
+      const tr = tip.getBoundingClientRect();
+      const fr = this.frame.getBoundingClientRect();
+      let shift = 0;
+      if (tr.left < fr.left + 6) shift = fr.left + 6 - tr.left;
+      else if (tr.right > fr.right - 6) shift = fr.right - 6 - tr.right;
+      if (shift) tip.style.transform = `translateX(calc(-50% + ${shift}px))`;
+    } else this.probeEl.hidden = true;
+    this.dividerEl.style.left = `${this.split * this.cssW}px`;
+    const lbl = this.cmpLabels;
+    lbl.querySelector<HTMLElement>('.lbl-phys')!.style.display = this.split > 0.22 ? '' : 'none';
+    lbl.querySelector<HTMLElement>('.lbl-naive')!.style.display = this.split < 0.7 ? '' : 'none';
+  }

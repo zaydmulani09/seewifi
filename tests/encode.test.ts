@@ -26,3 +26,9 @@ describe('share link codec', () => {
       else expect(dec!.probe).toBeNull();
     }
   });
+
+  it('keeps a whole apartment under 400 characters', async () => {
+    const p = PRESETS[0];
+    const enc = await encodeState({ plan: p.plan, fGHz: 5, router: p.router, probe: p.probe ?? null, mode: 2 });
+    expect(enc.length).toBeLessThan(400);
+  });

@@ -51,3 +51,13 @@ describe('grid planning', () => {
       expect(g.dt).toBeCloseTo((COURANT * g.dx) / 299_792_458, 20);
     }
   });
+
+  it('uses the full 12 cells/λ when the budget allows', () => {
+    const g = planGrid(6, 4, 2.4, 5_000_000);
+    expect(g.cpw).toBeCloseTo(12, 1);
+  });
+
+  it('keeps the Courant number under the 2D stability limit', () => {
+    expect(COURANT).toBeLessThan(1 / Math.SQRT2);
+  });
+});

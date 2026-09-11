@@ -45,3 +45,27 @@ npm install
 npm run dev      # http://localhost:5199
 npm run build    # static site in dist/
 ```
+
+Zero runtime dependencies. Vite + TypeScript + WebGL2. Needs `EXT_color_buffer_float` (every current desktop and mobile browser).
+
+`tools/og.html` regenerates the social image and app icon from the live simulation (dev server only).
+
+## Layout
+
+```
+src/
+  sim/engine.ts      solver: grid planning, textures, the two update passes, calibration, GPU benchmark
+  sim/shaders.ts     GLSL: H pass, E pass, renderer, distance model, stats readback
+  sim/materials.ts   ITU-R P.2040 materials → FDTD coefficients
+  sim/optimizer.ts   reciprocity-based placement search
+  plan/walls.ts      vector floor plan → material grid, inside/outside flood fill
+  plan/presets.ts    the scenes
+  plan/encode.ts     floor plan ↔ URL (binary + deflate + base64url)
+  plan/trace.ts      floor-plan image → wall bitmap
+  app.ts             state, interaction, HUD, main loop
+  ui/                export, toasts
+```
+
+## License
+
+MIT

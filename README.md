@@ -17,3 +17,13 @@ Walls use the electrical properties from [ITU-R P.2040](https://www.itu.int/rec/
 ### What it is not
 
 It's a horizontal (or, in the side-view scenes, vertical) slice of a 3D world. There is no floor or ceiling bounce in plan view, no antenna pattern, no furniture you didn't draw, no people. The shapes — shadows, diffraction through door frames, waveguiding down corridors, standing-wave fringes, the signal climbing a stairwell — are the real thing. The dBm numbers are a well-informed estimate. Treat them as such.
+
+### The "distance heatmap"
+
+The **Compare** view shows what most WiFi planner apps compute: free-space path loss plus a fixed penalty per wall crossed along a straight line (concrete −12 dB, brick −8, drywall −3, wood −3, glass −2, metal −30). It cannot see reflections, diffraction or resonance. That's why it's smooth, and why it's wrong in exactly the places you care about.
+
+### Finding the best spot
+
+Simulating a router at every candidate position would be slow, so the search uses **Lorentz reciprocity**: the field a phone at X receives from a router at Y equals the field a router at X would deliver to Y. One solve per *phone* position (a lattice of ~20 points across the home), reading the result at every cell, gives a full-resolution map of how many phone positions each router location would serve. The router then flies to the winner and the main simulation shows the real result.
+
+## Scenes

@@ -19,3 +19,12 @@ async function boot(): Promise<void> {
     fallback.innerHTML = `<div><strong>This browser can't run the simulation.</strong><br>${escapeHtml((e as Error).message)}<br><br>seewifi needs WebGL2 with floating-point render targets — any recent Chrome, Edge, Firefox or Safari on a device with a GPU.</div>`;
   }
 }
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+}
+
+// a new link pasted into the same tab is a new plan
+window.addEventListener('hashchange', () => { if (location.hash.length > 3) location.reload(); });
+
+void boot();

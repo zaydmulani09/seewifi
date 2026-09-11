@@ -3,6 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "description": "Draw your home. Drop a router. Watch the WiFi. A real-time 2D FDTD electromagnetic simulation of your apartment's WiFi, on your GPU, in your browser.",
+  "author": "Zayd Mulani <zaydmulani@gmail.com> (https://github.com/zaydmulani09)",
+  "homepage": "https://seewifi.vercel.app",
+  "repository": { "type": "git", "url": "https://github.com/zaydmulani09/seewifi" },
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

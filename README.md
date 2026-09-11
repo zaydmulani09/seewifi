@@ -2,6 +2,8 @@
 
 **Draw your home. Drop a router. Watch the actual waves.**
 
+Built by **[Zayd Mulani](https://github.com/zaydmulani09)** · [@zaydmulani](https://x.com/zaydmulani) on X · live at **[seewifi.vercel.app](https://seewifi.vercel.app)**
+
 [seewifi.vercel.app](https://seewifi.vercel.app) runs a live electromagnetic simulation of your apartment's WiFi on your GPU, in your browser. Drag the router and watch dead zones move. Flip to 5 GHz and watch it die at the second wall. Hit **Best spot** and it searches every position in your home. Switch to **Compare** to see what the usual "WiFi planner" heatmap would have told you — and where it's wrong.
 
 ![Your WiFi heatmap is lying to you](public/og.jpg)
@@ -66,6 +68,10 @@ src/
   ui/                export, toasts
 ```
 
+## Credits
+
+Designed, engineered and shipped by [Zayd Mulani](https://github.com/zaydmulani09) ([@zaydmulani](https://x.com/zaydmulani)). The numerics follow Kane Yee's 1966 finite-difference scheme; wall properties come from ITU-R P.2040. If this helped your WiFi, a star on the repo is the nicest thank-you.
+
 ## License
 
-MIT
+MIT © Zayd Mulani

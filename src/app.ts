@@ -1038,3 +1038,12 @@ export class App {
     }
     return [x, y];
   }
+
+  private probeReading(): { phys: number; naive: number } | null {
+    const st = this.stats;
+    if (!st || !this.probe) return null;
+    const i = Math.min(st.w - 1, Math.max(0, Math.floor((this.probe[0] / this.plan.wM) * st.w)));
+    const j = Math.min(st.h - 1, Math.max(0, Math.floor(((this.plan.hM - this.probe[1]) / this.plan.hM) * st.h)));
+    return { phys: st.dbm[j * st.w + i], naive: st.naive[j * st.w + i] };
+  }
+}

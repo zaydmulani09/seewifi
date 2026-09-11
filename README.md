@@ -27,3 +27,11 @@ The **Compare** view shows what most WiFi planner apps compute: free-space path 
 Simulating a router at every candidate position would be slow, so the search uses **Lorentz reciprocity**: the field a phone at X receives from a router at Y equals the field a router at X would deliver to Y. One solve per *phone* position (a lattice of ~20 points across the home), reading the result at every cell, gives a full-resolution map of how many phone positions each router location would serve. The router then flies to the winner and the main simulation shows the real result.
 
 ## Scenes
+
+- **Concrete apartment** — hallway in the middle, doors shut, router hiding in the far bedroom (the default)
+- **Studio**, **Open office**, **Concrete bunker**, **Faraday cage**, **Blank canvas**
+- **Two-storey house · side view** and **Concrete townhouse · side view** — the same solver cut vertically, for "how do I get WiFi upstairs"
+
+You can also **upload a floor-plan image**: dark lines become walls, then draw over anything it missed.
+
+## Keys

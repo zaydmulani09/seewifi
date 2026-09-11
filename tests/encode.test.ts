@@ -42,3 +42,11 @@ describe('share link codec', () => {
     expect(dec!.plan.trace!.m).toBe(2);
     expect(Array.from(dec!.plan.trace!.bits)).toEqual(Array.from(bits));
   });
+
+  it('rejects garbage without throwing', async () => {
+    expect(await decodeState('#p=zDbGdFI1')).toBeNull();
+    expect(await decodeState('#p=r////')).toBeNull();
+    expect(await decodeState('')).toBeNull();
+    expect(await decodeState('#nothing')).toBeNull();
+  });
+});

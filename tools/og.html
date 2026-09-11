@@ -84,3 +84,18 @@
     ctx.fillText('seewifi.vercel.app', 70, H - 26);
     document.body.appendChild(c);
     await save(c, 'og.jpg', 'image/jpeg', 0.9);
+
+    // ---- apple-touch-icon.png 180×180 ----
+    const ic = document.createElement('canvas'); ic.width = 180; ic.height = 180;
+    const x = ic.getContext('2d');
+    x.fillStyle = '#07080c'; roundRect(x, 0, 0, 180, 180, 40); x.fill();
+    x.strokeStyle = '#ffb648'; x.lineWidth = 13; x.lineCap = 'round';
+    x.beginPath(); x.arc(90, 118, 40, Math.PI * 1.2, Math.PI * 1.8); x.stroke();
+    x.beginPath(); x.arc(90, 118, 70, Math.PI * 1.22, Math.PI * 1.78); x.stroke();
+    x.fillStyle = '#ffb648'; x.beginPath(); x.arc(90, 118, 14, 0, Math.PI * 2); x.fill();
+    document.body.appendChild(ic);
+    await save(ic, 'apple-touch-icon.png');
+    log('done');
+  }
+  main().catch((e) => log('ERROR ' + e));
+</script>

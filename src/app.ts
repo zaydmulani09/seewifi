@@ -993,3 +993,18 @@ export class App {
       box.focus(); box.select();
     }
   }
+
+  private async export(): Promise<void> {
+    this.engine.render(this.glCanvas.width, this.glCanvas.height, this.mode, this.split, 24, performance.now() / 1000);
+    const cov = this.lastCoverage;
+    await exportImage({
+      gl: this.glCanvas,
+      wM: this.plan.wM, hM: this.plan.hM,
+      router: this.router, probe: this.probe,
+      fGHz: this.fGHz,
+      mode: this.mode,
+      split: this.split,
+      goodPct: cov.good, deadPct: cov.dead, naiveGoodPct: cov.naiveGood,
+      probeDbm: this.probeReading(),
+    });
+  }

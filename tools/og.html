@@ -21,3 +21,22 @@
     const res = await fetch(`/__save?name=${name}`, { method: 'POST', body: blob });
     log(await res.text());
   }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  async function main() {
+    await document.fonts.load('600 64px "Instrument Sans"');
+    await document.fonts.load('400 22px "IBM Plex Mono"');
+    while (!f.contentWindow.seewifi) await sleep(200);
+    const w = f.contentWindow;
+    const app = w.seewifi;
+    localStorage.removeItem('seewifi:state');
+    log('app ready, settling field…');
+    await app.advance(5200, 60);
+    app.setMode(3);
+    app.split = 0.56;
+    app.placeMarkers();
+    app.engine.render(app.glCanvas.width, app.glCanvas.height, 3, 0.56, 24, 0);

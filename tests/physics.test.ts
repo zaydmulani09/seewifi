@@ -38,3 +38,16 @@ describe('materials (ITU-R P.2040)', () => {
     expect(co.a[MATERIAL_BY_KEY.concrete.id]).toBeGreaterThan(co.a[MATERIAL_BY_KEY.drywall.id]);
   });
 });
+
+describe('grid planning', () => {
+  it('respects the cell budget and resolves ≥ 4 cells per wavelength', () => {
+    for (const [w, h, f, budget] of [[12, 8, 2.4, 1_250_000], [12, 8, 6, 300_000], [30, 20, 5, 600_000], [3, 2, 2.4, 100_000]]) {
+      const g = planGrid(w, h, f, budget);
+      // the budget is respected unless it would push the grid below 4 cells/λ — then physics wins
+      if (g.cpw > 4.01) expect(g.nx * g.ny).toBeLessThanOrEqual(budget * 1.02);
+      expect(g.cpw).toBeGreaterThanOrEqual(3.99);
+      expect(g.cpw).toBeLessThanOrEqual(12.01);
+      expect(g.ix * g.dx).toBeCloseTo(w, 0);
+      expect(g.dt).toBeCloseTo((COURANT * g.dx) / 299_792_458, 20);
+    }
+  });

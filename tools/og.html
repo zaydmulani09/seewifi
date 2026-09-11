@@ -11,3 +11,13 @@
 </style>
 <div id="log">loading…</div>
 <iframe id="f" src="/" width="1440" height="960"></iframe>
+<script type="module">
+  const log = (m) => { document.getElementById('log').textContent += '\n' + m; };
+  const f = document.getElementById('f');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function save(canvas, name, type = 'image/png', q) {
+    const blob = await new Promise((r) => canvas.toBlob(r, type, q));
+    const res = await fetch(`/__save?name=${name}`, { method: 'POST', body: blob });
+    log(await res.text());
+  }

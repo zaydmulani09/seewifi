@@ -1008,3 +1008,33 @@ export class App {
       probeDbm: this.probeReading(),
     });
   }
+
+  /** Spiral outwards from (x, y) to the closest floor cell with some clearance from walls. */
+  private nearestFreeSpot(x: number, y: number): [number, number] {
+    const r = this.raster, s = this.spec;
+    const idAt = (xM: number, yM: number) => {
+      const i = Math.min(s.ix - 1, Math.max(0, Math.floor(xM / s.dx)));
+      const j = Math.min(s.iy - 1, Math.max(0, Math.floor((this.plan.hM - yM) / s.dx)));
+      return { id: r.ids[j * s.ix + i], inside: r.inside[j * s.ix + i] };
+    };
+    const ok = (xM: number, yM: number) => {
+      if (xM < 0.2 || yM < 0.2 || xM > this.plan.wM - 0.2 || yM > this.plan.hM - 0.2) return false;
+      const c = idAt(xM, yM);
+      if (c.id !== AIR_ID || !c.inside) return false;
+      for (let k = 0; k < 8; k++) {
+        const th = (k / 8) * Math.PI * 2;
+        if (idAt(xM + 0.3 * Math.cos(th), yM + 0.3 * Math.sin(th)).id !== AIR_ID) return false;
+      }
+      return true;
+    };
+    if (ok(x, y)) return [x, y];
+    for (let rad = 0.2; rad < Math.max(this.plan.wM, this.plan.hM); rad += 0.2) {
+      const n = Math.max(8, Math.round(rad * 12));
+      for (let k = 0; k < n; k++) {
+        const th = (k / n) * Math.PI * 2;
+        const px = x + rad * Math.cos(th), py = y + rad * Math.sin(th);
+        if (ok(px, py)) return [px, py];
+      }
+    }
+    return [x, y];
+  }

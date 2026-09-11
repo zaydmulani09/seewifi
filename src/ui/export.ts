@@ -72,6 +72,9 @@ export async function exportImage(o: ExportOptions): Promise<void> {
   ctx.fillStyle = '#f2f1ec';
   ctx.font = '600 26px "Instrument Sans", system-ui, sans-serif';
   ctx.fillText('seewifi.vercel.app', 52, H + strip / 2 + 9);
+  ctx.font = '400 18px "IBM Plex Mono", monospace';
+  ctx.fillStyle = 'rgba(242,241,236,0.55)';
+  ctx.fillText('by Zayd Mulani · @zaydmulani', 52 + 246, H + strip / 2 + 8);
   ctx.font = '400 20px "IBM Plex Mono", monospace';
   ctx.fillStyle = 'rgba(242,241,236,0.62)';
   const parts = [`${o.fGHz} GHz`];

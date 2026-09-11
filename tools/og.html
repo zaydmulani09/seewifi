@@ -40,3 +40,47 @@
     app.split = 0.56;
     app.placeMarkers();
     app.engine.render(app.glCanvas.width, app.glCanvas.height, 3, 0.56, 24, 0);
+
+    // ---- og.png 1200×630 ----
+    const W = 1200, H = 630;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#07080c'; ctx.fillRect(0, 0, W, H);
+    // the field, cropped to fill
+    const gl = app.glCanvas;
+    const scale = Math.max(W / gl.width, H / gl.height);
+    const dw = gl.width * scale, dh = gl.height * scale;
+    const oy = -34;
+    ctx.drawImage(gl, (W - dw) / 2, oy, dw, dh);
+    // router marker
+    const rx = (W - dw) / 2 + (app.router[0] / app.plan.wM) * dw;
+    const ry = oy + (app.router[1] / app.plan.hM) * dh;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffb648';
+    roundRect(ctx, rx - 24, ry - 9, 48, 20, 7); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rx - 13, ry - 9); ctx.lineTo(rx - 19, ry - 24); ctx.moveTo(rx + 13, ry - 9); ctx.lineTo(rx + 19, ry - 24); ctx.stroke();
+    ctx.fillStyle = '#07080c'; for (const d of [-13, -4, 5]) { ctx.beginPath(); ctx.arc(rx + d, ry + 1, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    // split labels
+    ctx.font = '500 18px "IBM Plex Mono", monospace';
+    const lbl = (t, x, right, col) => {
+      const tw = ctx.measureText(t).width + 24;
+      ctx.fillStyle = 'rgba(7,8,12,.78)'; roundRect(ctx, right ? x - tw : x, 22, tw, 34, 8); ctx.fill();
+      ctx.fillStyle = col; ctx.textAlign = right ? 'right' : 'left'; ctx.fillText(t, right ? x - 12 : x + 12, 45); ctx.textAlign = 'left';
+    };
+    lbl('PHYSICS SIMULATION', 24, false, '#ffb648');
+    lbl('WHAT PLANNER APPS SHOW', W - 24, true, 'rgba(242,241,236,.85)');
+    // headline band
+    const g = ctx.createLinearGradient(0, H - 300, 0, H);
+    g.addColorStop(0, 'rgba(7,8,12,0)'); g.addColorStop(0.45, 'rgba(7,8,12,.86)'); g.addColorStop(1, 'rgba(7,8,12,.97)');
+    ctx.fillStyle = g; ctx.fillRect(0, H - 300, W, 300);
+    ctx.fillStyle = '#f2f1ec';
+    ctx.font = '600 66px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText('Your WiFi heatmap is lying to you.', 44, H - 118);
+    ctx.font = '400 26px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(242,241,236,.72)';
+    ctx.fillText('Draw your home. Drop a router. Watch the actual waves — live on your GPU.', 46, H - 72);
+    ctx.fillStyle = '#ffb648'; ctx.beginPath(); ctx.arc(54, H - 33, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(242,241,236,.6)'; ctx.font = '500 20px "IBM Plex Mono", monospace';
+    ctx.fillText('seewifi.vercel.app', 70, H - 26);
+    document.body.appendChild(c);
+    await save(c, 'og.jpg', 'image/jpeg', 0.9);

@@ -32,3 +32,13 @@ describe('share link codec', () => {
     const enc = await encodeState({ plan: p.plan, fGHz: 5, router: p.router, probe: p.probe ?? null, mode: 2 });
     expect(enc.length).toBeLessThan(400);
   });
+
+  it('round-trips a traced bitmap layer', async () => {
+    const bits = new Uint8Array(40 * 30);
+    for (let i = 0; i < bits.length; i++) bits[i] = (i % 40 === 0 || i < 40 || i % 7 === 3) ? 1 : 0;
+    const plan = { wM: 8, hM: 6, strokes: [], trace: { w: 40, h: 30, bits, m: 2 } };
+    const dec = await decodeState(`#p=${await encodeState({ plan, fGHz: 2.4, router: [1, 1], probe: null, mode: 0 })}`);
+    expect(dec!.plan.trace).not.toBeNull();
+    expect(dec!.plan.trace!.m).toBe(2);
+    expect(Array.from(dec!.plan.trace!.bits)).toEqual(Array.from(bits));
+  });

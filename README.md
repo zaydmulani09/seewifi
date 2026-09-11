@@ -7,3 +7,13 @@
 ![Your WiFi heatmap is lying to you](public/og.jpg)
 
 No account, no upload, no server. The whole floor plan fits in the share link.
+
+## What it actually computes
+
+Every frame is a **2D finite-difference time-domain (FDTD)** solve of Maxwell's curl equations — the TM<sub>z</sub> polarisation on a Yee lattice (Yee, 1966), running as two WebGL2 fragment passes per time step (H ← curl E, then E ← curl H). The grid is sized to your GPU: typically ~1 million cells at 12 cells per wavelength for 2.4 GHz, a time step of ~30 picoseconds, and the animation you see is WiFi slowed down by a factor of a few hundred million.
+
+Walls use the electrical properties from [ITU-R P.2040](https://www.itu.int/rec/R-REC-P.2040) (relative permittivity plus a conductivity that scales with frequency), so 5 GHz genuinely loses more in concrete than 2.4 GHz does. Metal is a perfect electric conductor. The domain is terminated with a graded, impedance-matched absorbing layer. A running mean of E<sub>z</sub>² gives the signal map; it's calibrated so a router reads −30 dBm at 1 m and corrected from cylindrical (2D) to spherical (3D) spreading.
+
+### What it is not
+
+It's a horizontal (or, in the side-view scenes, vertical) slice of a 3D world. There is no floor or ceiling bounce in plan view, no antenna pattern, no furniture you didn't draw, no people. The shapes — shadows, diffraction through door frames, waveguiding down corridors, standing-wave fringes, the signal climbing a stairwell — are the real thing. The dBm numbers are a well-informed estimate. Treat them as such.

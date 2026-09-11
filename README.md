@@ -35,3 +35,13 @@ Simulating a router at every candidate position would be slow, so the search use
 You can also **upload a floor-plan image**: dark lines become walls, then draw over anything it missed.
 
 ## Keys
+
+`W` wall · `R` room · `D` freehand · `E` erase · `P` phone · `1`–`7` material · `Space` pause · `M` view · `F` band · `N` ping (one pulse) · `L` room readings · `[` `]` slow / fast · `O` best spot · `S` share · `X` save image · `Ctrl+Z` undo
+
+## Running it
+
+```bash
+npm install
+npm run dev      # http://localhost:5199
+npm run build    # static site in dist/
+```

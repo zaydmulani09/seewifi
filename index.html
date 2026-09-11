@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>seewifi — draw your home, drop a router, watch the WiFi</title>
     <meta name="description" content="Where should your WiFi router go? Draw your apartment, drop a router and watch the electromagnetic field propagate in real time — a 2D FDTD simulation of Maxwell's equations running on your GPU, in your browser." />
+    <meta name="author" content="Zayd Mulani" />
     <meta name="theme-color" content="#07080c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -17,6 +18,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@zaydmulani" />
     <meta name="twitter:title" content="seewifi — your WiFi heatmap is lying to you" />
     <meta name="twitter:description" content="Draw your home. Drop a router. Watch the actual waves. A real-time electromagnetic simulation in your browser." />
     <meta name="twitter:image" content="https://seewifi.vercel.app/og.jpg" />
@@ -32,6 +34,7 @@
           <a class="logo" href="/" aria-label="seewifi home"><span class="logo-dot"></span>seewifi</a>
           <h1 class="title">Where should your WiFi router go?</h1>
           <p class="hook">Draw your home. Drop a router. Watch the actual waves.</p>
+          <p class="credit">Built by <a href="https://github.com/zaydmulani09" target="_blank" rel="noopener">Zayd Mulani</a> · <a href="https://x.com/zaydmulani" target="_blank" rel="noopener">@zaydmulani</a> · <a href="https://github.com/zaydmulani09/seewifi" target="_blank" rel="noopener">source</a></p>
         </div>
         <div class="hud" id="hud">
           <div class="hud-row">
@@ -119,6 +122,7 @@
           <button class="tool" id="share" title="Copy a link to this plan (S)"><i class="ic ic-link"></i><span>Share</span></button>
           <button class="tool" id="export" title="Save as image (X)"><i class="ic ic-image"></i><span>Image</span></button>
           <button class="tool" id="helpBtn" title="How it works (?)"><i class="ic ic-help"></i></button>
+          <a class="tool" href="https://github.com/zaydmulani09/seewifi" target="_blank" rel="noopener" title="Source on GitHub — by Zayd Mulani"><i class="ic ic-github"></i></a>
         </div>
       </nav>
 
@@ -137,7 +141,9 @@
           <p>The <em>Compare</em> view shows what most WiFi planner apps compute: free-space path loss plus a fixed penalty per wall crossed along a straight line (concrete −12 dB, brick −8, drywall −3, wood −3, glass −2, metal −30). It can't see reflections, diffraction or resonance. That's why it's smooth, and why it's wrong in the interesting places.</p>
           <h3>Keys</h3>
           <p class="keys"><kbd>W</kbd> wall <kbd>R</kbd> room <kbd>D</kbd> draw <kbd>E</kbd> erase <kbd>P</kbd> phone <kbd>1</kbd>–<kbd>7</kbd> material <kbd>Space</kbd> pause <kbd>M</kbd> view <kbd>F</kbd> band <kbd>N</kbd> ping <kbd>L</kbd> room readings <kbd>[</kbd> <kbd>]</kbd> slow / fast <kbd>O</kbd> best spot <kbd>S</kbd> share <kbd>X</kbd> image <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>
-          <p class="fine">Open source · zero dependencies · <a href="https://github.com/zaydmulani09/seewifi" target="_blank" rel="noopener">github.com/zaydmulani09/seewifi</a></p>
+          <h3>Credits</h3>
+          <p>Designed and built by <strong>Zayd Mulani</strong> — <a href="https://github.com/zaydmulani09" target="_blank" rel="noopener">github.com/zaydmulani09</a> · <a href="https://x.com/zaydmulani" target="_blank" rel="noopener">@zaydmulani</a> on X. Physics after Yee (1966) and ITU-R P.2040.</p>
+          <p class="fine">Open source (MIT) · zero dependencies · <a href="https://github.com/zaydmulani09/seewifi" target="_blank" rel="noopener">github.com/zaydmulani09/seewifi</a> — stars welcome.</p>
         </div>
       </div>
 

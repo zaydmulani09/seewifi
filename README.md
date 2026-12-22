@@ -4,7 +4,7 @@
 
 Built by **[Zayd Mulani](https://github.com/zaydmulani09)** · [@zaydmulani](https://x.com/zaydmulani) on X · live at **[seewifi.vercel.app](https://seewifi.vercel.app)**
 
-[seewifi.vercel.app](https://seewifi.vercel.app) runs a live electromagnetic simulation of your apartment's WiFi on your GPU, in your browser. Drag the router and watch dead zones move. Flip to 5 GHz and watch it die at the second wall. Hit **Best spot** and it searches every position in your home. Switch to **Compare** to see what the usual "WiFi planner" heatmap would have told you — and where it's wrong.
+[seewifi.vercel.app](https://seewifi.vercel.app) runs a live electromagnetic simulation of your apartment's WiFi on your GPU, in your browser. Drag the router and watch dead zones move. Flip to 5 GHz and watch it die at the second wall. Hit **Best spot** and it searches every position in your home. Switch to **Compare** to see what the usual "WiFi planner" heatmap would have told you, and where it's wrong.
 
 ![Your WiFi heatmap is lying to you](public/og.jpg)
 
@@ -12,13 +12,13 @@ No account, no upload, no server. The whole floor plan fits in the share link.
 
 ## What it actually computes
 
-Every frame is a **2D finite-difference time-domain (FDTD)** solve of Maxwell's curl equations — the TM<sub>z</sub> polarisation on a Yee lattice (Yee, 1966), running as two WebGL2 fragment passes per time step (H ← curl E, then E ← curl H). The grid is sized to your GPU: typically ~1 million cells at 12 cells per wavelength for 2.4 GHz, a time step of ~30 picoseconds, and the animation you see is WiFi slowed down by a factor of a few hundred million.
+Every frame is a **2D finite-difference time-domain (FDTD)** solve of Maxwell's curl equations: the TM<sub>z</sub> polarisation on a Yee lattice (Yee, 1966), running as two WebGL2 fragment passes per time step (H ← curl E, then E ← curl H). The grid is sized to your GPU: typically ~1 million cells at 12 cells per wavelength for 2.4 GHz, a time step of ~30 picoseconds, and the animation you see is WiFi slowed down by a factor of a few hundred million.
 
 Walls use the electrical properties from [ITU-R P.2040](https://www.itu.int/rec/R-REC-P.2040) (relative permittivity plus a conductivity that scales with frequency), so 5 GHz genuinely loses more in concrete than 2.4 GHz does. Metal is a perfect electric conductor. The domain is terminated with a graded, impedance-matched absorbing layer. A running mean of E<sub>z</sub>² gives the signal map; it's calibrated so a router reads −30 dBm at 1 m and corrected from cylindrical (2D) to spherical (3D) spreading.
 
 ### What it is not
 
-It's a horizontal (or, in the side-view scenes, vertical) slice of a 3D world. There is no floor or ceiling bounce in plan view, no antenna pattern, no furniture you didn't draw, no people. The shapes — shadows, diffraction through door frames, waveguiding down corridors, standing-wave fringes, the signal climbing a stairwell — are the real thing. The dBm numbers are a well-informed estimate. Treat them as such.
+It's a horizontal (or, in the side-view scenes, vertical) slice of a 3D world. There is no floor or ceiling bounce in plan view, no antenna pattern, no furniture you didn't draw, no people. The shapes come out of the wave equation: shadows, diffraction through door frames, waveguiding down corridors, standing-wave fringes, the signal climbing a stairwell. The dBm numbers are estimates.
 
 ### The "distance heatmap"
 
@@ -30,9 +30,9 @@ Simulating a router at every candidate position would be slow, so the search use
 
 ## Scenes
 
-- **Concrete apartment** — hallway in the middle, doors shut, router hiding in the far bedroom (the default)
+- Concrete apartment: hallway in the middle, doors shut, router hiding in the far bedroom (the default)
 - **Studio**, **Open office**, **Concrete bunker**, **Faraday cage**, **Blank canvas**
-- **Two-storey house · side view** and **Concrete townhouse · side view** — the same solver cut vertically, for "how do I get WiFi upstairs"
+- **Two-storey house · side view** and **Concrete townhouse · side view**: the same solver cut vertically, for "how do I get WiFi upstairs"
 
 You can also **upload a floor-plan image**: dark lines become walls, then draw over anything it missed.
 
